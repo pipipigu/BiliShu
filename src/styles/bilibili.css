@@ -1,0 +1,23 @@
+html.im-theme #app, html.im-theme #i_cecream, html.im-theme #biliMainHeader {
+  opacity: .01 !important; pointer-events: none !important; z-index: 0 !important;
+}
+html.im-theme body { min-width: 0 !important; }
+html.im-theme .im-video.is-playing {
+  width: 100%; max-width: none; max-height: none; aspect-ratio: 16 / 9;
+  background: #000;
+}
+html.im-theme .im-thread-pin > .im-video { margin-top: 12px; }
+html.im-theme .im-video.is-playing #bilibili-player,
+html.im-theme .im-video.is-playing .bpx-docker,
+html.im-theme .im-video.is-playing .bpx-player-container,
+html.im-theme .im-video.is-playing .bpx-player-primary-area {
+  width: 100% !important; height: 100% !important; min-height: 0 !important;
+}
+html.im-theme .im-video.is-playing #bilibili-player { opacity: 1 !important; pointer-events: auto !important; }
+html.im-theme .im-video.is-playing .bpx-player-video-wrap video { width: 100%; height: 100%; }
+html.im-theme .im-thread-pin .im-video.is-playing { min-width: 0; }
+html.im-theme .im-thread-pin .im-thread-pin-act { flex-shrink: 0; }
+html.im-theme .im-thread-pin-actions { flex-wrap: wrap; }
+/* Login/verification always remain the real native UI. */
+html.im-theme .bili-mini-mask, html.im-theme .bili-mini-login,
+html.im-theme .geetest_panel { z-index: 100000 !important; pointer-events: auto !important; opacity: 1 !important; }

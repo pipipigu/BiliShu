@@ -26,6 +26,23 @@
 2. 点击安装脚本：[bilishu.user.js](https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js)
 3. 打开 [bilibili.com](https://www.bilibili.com/) 即可
 
+## 开发
+
+修改 [src](src/) 下的源码. [main.js](src/main.js) 负责启动, 各 JS 文件共享同一个闭包. 新文件需按依赖顺序加入 [build.mjs](build.mjs).
+
+- [bilibili](src/bilibili/) 适配 B 站页面和原生操作.
+- [chat](src/chat/), [comments](src/comments/) 和 [media](src/media/) 分别处理会话, 评论和媒体.
+- [ui](src/ui/) 管理界面, [styles](src/styles/) 存放样式和皮肤, [config](src/config/) 存放配置.
+
+在仓库根目录用 Node.js 构建, 无需安装依赖.
+
+```sh
+node build.mjs          # 生成根目录的 bilishu.user.js
+node build.mjs --check  # 检查语法和产物是否与源码一致, 不改写文件
+```
+
+发布新版时, 先递增 [header.js](src/header.js) 的 `@version`, 再构建并将源码和 `bilishu.user.js` 一起提交. 油猴仍从上方安装链接获取单文件更新.
+
 ## 教程
 
 https://mp.weixin.qq.com/s/1Ep2xuzK-UG220Us9fC6Zg

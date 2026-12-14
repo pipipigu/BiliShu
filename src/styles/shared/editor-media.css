@@ -1,0 +1,272 @@
+    /* ---------- 钉钉式图片浮窗灯箱 ---------- */
+    .__ROOT_CLASS__ .im-img-modal {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 100000 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      user-select: none !important;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease !important;
+    }
+    .__ROOT_CLASS__ .im-img-modal.is-active {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    .__ROOT_CLASS__ .im-img-modal.is-closing {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .__ROOT_CLASS__ .im-img-modal-backdrop {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      background: rgba(0, 0, 0, 0.78) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      z-index: 1 !important;
+    }
+    .__ROOT_CLASS__ .im-img-modal-toolbar {
+      position: absolute !important;
+      top: 24px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 10 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      background: rgba(30, 32, 38, 0.85) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      padding: 6px 12px !important;
+      border-radius: 24px !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+    }
+    .__ROOT_CLASS__ .im-img-btn {
+      width: 34px !important;
+      height: 34px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border: none !important;
+      background: transparent !important;
+      color: #D3D6DC !important;
+      border-radius: 50% !important;
+      cursor: pointer !important;
+      transition: all 0.15s ease !important;
+      text-decoration: none !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+    }
+    .__ROOT_CLASS__ .im-img-btn:hover {
+      background: rgba(255, 255, 255, 0.15) !important;
+      color: #FFFFFF !important;
+    }
+    .__ROOT_CLASS__ .im-img-btn.im-img-close:hover {
+      background: #E02424 !important;
+      color: #FFFFFF !important;
+    }
+    .__ROOT_CLASS__ .im-img-modal-stage {
+      position: relative !important;
+      z-index: 5 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: hidden !important;
+    }
+    .__ROOT_CLASS__ .im-img-modal-img {
+      max-width: 90vw !important;
+      max-height: 86vh !important;
+      object-fit: contain !important;
+      border-radius: 6px !important;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6) !important;
+      cursor: zoom-in;
+      transform-origin: center center;
+    }
+
+    /* ---------- 原生编辑器嵌入：原地重锚（composer/index.js 切状态类，几何全 CSS 变量驱动） ----------
+       不搬 Ember DOM；#reply-control 留在原地由 Glimmer 自管，仅重定位 + 皮肤化。
+       :has 门控：IM 面板不在场（或浏览器不支持 :has）时自动退回原生全宽面板。 */
+    .__ROOT_CLASS__.im-native-compose body:has(> .im-chat-panel) #reply-control {
+      /* var 全带 fallback：任一皮肤变量缺失时 calc 不至于整条失效退化成右下角收缩 */
+      left: calc(var(--im-nav, 0px) + var(--im-nav2w, 0px) + var(--im-strip, 0px) + var(--im-list, 0px) + 16px) !important;
+      right: 16px !important;
+      width: auto !important;
+      min-width: min(640px, 55vw) !important;
+      top: auto !important;
+      bottom: 12px !important;
+      height: auto !important;
+      max-height: calc(100vh - var(--im-header-h, 40px) - 40px) !important;
+      display: flex !important;
+      flex-direction: column; /* 纵向列布局：让 .reply-area 撑满卡片高度 */
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      border-radius: 12px !important;
+      border: 1px solid var(--im-border) !important;
+      background: var(--im-bg) !important;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16) !important;
+      overflow: hidden !important;
+      z-index: 950 !important;
+      /* transform/translate 不改 left 计算值但会挪视觉位置：一并钉死，防祖先级主题动画位移 */
+      transform: none !important;
+      translate: none !important;
+    }
+    /* 发帖（含标题输入框）给足高度：新话题卡片按内容收缩时太矮，没有编辑器观感 */
+    .__ROOT_CLASS__.im-native-compose #reply-control:has(#reply-title) {
+      min-height: min(520px, calc(100vh - var(--im-header-h, 40px) - 40px)) !important;
+    }
+    /* 全屏按钮：铺满右侧聊天区（左缘钉在 IM 面板右缘，不盖 IM 列），几何由 composer/index.js 行内校准 */
+    .__ROOT_CLASS__.im-native-compose #reply-control.fullscreen {
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      max-height: none !important;
+    }
+    /* 全屏时主题可能在编辑器层挂白色遮罩（伪元素/背景层，活在编辑器 950 层叠上下文里），
+       会把 z 更低的左侧两栏整片盖白 —— 关掉编辑器伪元素，并把侧栏/列表抬到编辑器层之上
+       压制遮罩。注意聊天面板不能抬：全屏编辑器铺的区域正是它的区域，抬高会把编辑器整个盖住；
+       聊天区即使有遮罩也无所谓——编辑器本体是不透明卡片，恰好全盖住该区域 */
+    .__ROOT_CLASS__.im-native-compose #reply-control::before,
+    .__ROOT_CLASS__.im-native-compose #reply-control::after {
+      content: none !important;
+      display: none !important;
+    }
+    .__ROOT_CLASS__.im-native-compose:has(#reply-control.fullscreen) .im-rail,
+    .__ROOT_CLASS__.im-native-compose:has(#reply-control.fullscreen) .im-list-panel {
+      z-index: 960 !important;
+    }
+    /* 纵向撑满链：字段行固定高，编辑器吃掉卡片剩余高度（不再在卡片底部留大片空白） */
+    .__ROOT_CLASS__.im-native-compose #reply-control .reply-area {
+      display: flex !important;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor {
+      display: flex !important;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor-textarea-wrapper {
+      display: flex !important;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 180px;
+    }
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor-input { flex: 1 1 auto; min-height: 0; height: 100%; }
+    /* 非全屏回复卡：输入区紧凑（空态工具条下不留大片空白；标题卡/全屏仍靠 flex 撑满） */
+    .__ROOT_CLASS__.im-native-compose #reply-control:not(.fullscreen) .d-editor-textarea-wrapper {
+      min-height: 96px;
+    }
+    /* 输入卡收起，让位给嵌入态编辑器（回复/兜底路径打开原生编辑器时） */
+    /* 编辑器内部和谐化：透明化 + --im-* 变量着色（暗色模式根级翻转变量，自动适配） */
+    .__ROOT_CLASS__.im-native-compose #reply-control .reply-area,
+    .__ROOT_CLASS__.im-native-compose #reply-control .composer-fields { background: transparent !important; }
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor { background: transparent; border: none; }
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor-textarea-wrapper {
+      background: transparent; border: none; border-radius: 0;
+    }
+    /* 输入区兼容两种形态：旧 textarea.d-editor-input 与新版 ProseMirror div.d-editor-input（contenteditable） */
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor-input {
+      background: transparent !important;
+      color: var(--im-text) !important;
+      font-family: var(--im-font) !important;
+      font-size: 14px !important;
+      line-height: 1.5 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor-input::placeholder { color: var(--im-text-3) !important; }
+    .__ROOT_CLASS__.im-native-compose #reply-control .ProseMirror-container { flex: 1 1 auto; min-height: 0; }
+    /* 工具条：轻量化为 IM 图标行观感 */
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-overflow-controls { background: transparent; border: none; }
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor-button-bar {
+      background: transparent !important;
+      border-bottom: 1px solid var(--im-border) !important;
+      padding: 4px 8px !important;
+      gap: 2px;
+    }
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor-button-bar button {
+      background: transparent !important;
+      border: none !important;
+      color: var(--im-text-3) !important;
+      border-radius: 6px;
+    }
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor-button-bar button:hover {
+      background: var(--im-hover) !important;
+      color: var(--im-text) !important;
+    }
+    /* 底部按钮行：提交键换皮肤主色 */
+    .__ROOT_CLASS__.im-native-compose #reply-control .save-or-cancel .create {
+      background: var(--im-accent) !important;
+      border: none !important;
+      color: #fff !important;
+      border-radius: 8px !important;
+      font-size: 13px !important;
+      font-weight: 500;
+    }
+    .__ROOT_CLASS__.im-native-compose #reply-control .save-or-cancel .create:hover { filter: brightness(1.05); }
+    .__ROOT_CLASS__.im-native-compose #reply-control .save-or-cancel .cancel {
+      background: transparent !important;
+      border: none !important;
+      color: var(--im-text-3) !important;
+    }
+    /* 预览窗格 */
+    .__ROOT_CLASS__.im-native-compose #reply-control .d-editor-preview-wrapper { background: var(--im-chat-bg) !important; }
+
+    /* ---------- 快捷输入框表情弹层 ---------- */
+    .__ROOT_CLASS__ .im-emoji-pop {
+      position: fixed;
+      z-index: 980;
+      display: grid;
+      grid-template-columns: repeat(8, 28px);
+      gap: 2px;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--im-border);
+      background: var(--im-bg);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+    }
+    .__ROOT_CLASS__ .im-emoji-pop .im-emoji-item {
+      width: 28px; height: 28px; padding: 0;
+      border: none; border-radius: 6px; background: transparent;
+      font-size: 17px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .__ROOT_CLASS__ .im-emoji-pop .im-emoji-item:hover { background: var(--im-hover); }
+    /* 更多（+）弹层：模板 / 表格 / wrap，纵向菜单 */
+    .__ROOT_CLASS__ .im-plus-pop {
+      position: fixed;
+      z-index: 980;
+      display: flex;
+      flex-direction: column;
+      min-width: 200px;
+      max-height: min(60vh, 460px);
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--im-border);
+      background: var(--im-bg);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+    }
+    .__ROOT_CLASS__ .im-plus-pop .im-plus-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 10px; border: none; border-radius: 8px;
+      background: transparent; color: var(--im-text);
+      font-size: 13px; text-align: left; cursor: pointer;
+    }
+    .__ROOT_CLASS__ .im-plus-pop .im-plus-item:hover { background: var(--im-hover); }
+    .__ROOT_CLASS__ .im-plus-pop .im-plus-item .ico { font-size: 15px; line-height: 1; }
