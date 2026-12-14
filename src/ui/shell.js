@@ -39,6 +39,7 @@
     removeSearchView();
     closeCreateMenu();
     closeImVideoModal();
+    if (reader) closeImImageModal();
     (_a = document.querySelector(".im-titlebar")) == null ? void 0 : _a.remove();
     (_b = document.querySelector(".im-rail")) == null ? void 0 : _b.remove();
     (_c = document.querySelector(".im-strip")) == null ? void 0 : _c.remove();

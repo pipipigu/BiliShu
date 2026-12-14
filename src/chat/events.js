@@ -54,6 +54,7 @@
       openImImageModal(media.src, photos);
       return;
     }
+    if (reader) return;
     const longtext = e.target.closest(".im-longtext");
     if (longtext) {
       longtext.classList.toggle("is-open");

@@ -21,7 +21,7 @@
       panel.appendChild(head);
     }
     const kw = skin.compact && routeKind() === "search" ? new URLSearchParams(location.search).get("keyword") || new URLSearchParams(location.search).get("q") || "" : "";
-    const searchHtml = skin.compact ? `<div class="im-list-search">${ICONS.search}<input class="im-list-search-input" type="text" placeholder="搜索视频" value="${escapeHtml(kw)}" /></div>` : "";
+    const searchHtml = skin.compact ? `<div class="im-list-search">${ICONS.search}<input class="im-list-search-input" type="text" placeholder="搜索${reader ? reader.label : "视频"}" value="${escapeHtml(kw)}" /></div>` : "";
     const titleOrChips = `<div class="im-list-chips">
       <button type="button" class="im-chip${filterUnread ? "" : " active"}" data-chip="all">消息</button>
       <button type="button" class="im-chip${filterUnread ? " active" : ""}" data-chip="unread">未读</button>
@@ -201,7 +201,7 @@
       if (pin.id === "profile") {
         const p = nativeProfilePath();
         navigateX(p || pin.path);
-      } else if (pin.id === chatIdFromRoute() && (routeKind() === "explore" || routeKind() === "channel")) {
+      } else if (!reader && pin.id === chatIdFromRoute() && (routeKind() === "explore" || routeKind() === "channel")) {
         refreshHomeFeed();
       } else {
         navigateX(pin.path);

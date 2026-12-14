@@ -1,5 +1,6 @@
   let entryChecked = false;
   function routeKind(pathname = location.pathname) {
+    if (reader) return reader.route(pathname);
     if (/^\/video\/(BV[0-9A-Za-z]{10}|av\d+)(\/|$)/.test(pathname)) return "note";
     if (location.hostname === "search.bilibili.com" || pathname === "/all") return "search";
     if (channelFromPath(pathname)) return "channel";
@@ -7,6 +8,7 @@
     return "other";
   }
   function chatIdFromRoute() {
+    if (reader) return routeKind() === "search" ? "search" : "explore";
     if (!entryChecked) {
       entryChecked = true;
       try {

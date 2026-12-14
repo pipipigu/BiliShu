@@ -1,13 +1,16 @@
 // ==UserScript==
 // @name         BiliShu · B站飞书会议皮肤
 // @namespace    bilishu.local
-// @version      0.6.4
+// @version      0.7.0
 // @updateURL    https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
 // @downloadURL  https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
 // @author       czm15053 (upstream) / BiliShu adaptation
-// @description  基于 czm15053/linuxdo-idea-ui 的 xhs 模块直接移植：原版飞书导航、会话、气泡、详情与主题，适配 B 站首页、搜索和视频。
+// @description  用飞书、企业微信或钉钉界面浏览 B 站、小红书和知乎，支持搜索、详情和深色模式。
 // @match        https://www.bilibili.com/*
 // @match        https://search.bilibili.com/*
+// @match        https://www.xiaohongshu.com/*
+// @match        https://www.zhihu.com/*
+// @match        https://zhuanlan.zhihu.com/p/*
 // @grant        none
 // @run-at       document-start
 // @noframes
@@ -211,6 +214,337 @@ SOFTWARE.
     if (n >= 1e3) return n.toLocaleString("en-US");
     return String(n);
   }
+  const xhsSite = {
+    name: "小红书",
+    label: "笔记",
+    home: "https://www.xiaohongshu.com/explore",
+    route(path) {
+      if (/^\/(?:explore|search_result)\/[a-zA-Z0-9_-]+\/?$/.test(path) || /^\/discovery\/item\/[a-zA-Z0-9_-]+\/?$/.test(path)) return "note";
+      if (/^\/search_result\/?$/.test(path)) return "search";
+      if (path === "/" || /^\/explore\/?$/.test(path)) return "explore";
+      return "other";
+    },
+    search(keyword) {
+      return "https://www.xiaohongshu.com/search_result?keyword=" + encodeURIComponent(keyword) + "&source=web_explore_feed";
+    },
+    posts() {
+      const posts = [], seen = new Set();
+      for (const card of document.querySelectorAll(".note-item")) {
+        if (card.closest(".im-chat-panel,.im-list-panel,.im-search-view")) continue;
+        // 首个链接可能只含笔记 ID. 优先使用封面或标题的完整跳转地址.
+        const links = [...card.querySelectorAll("a[href]")].map((a) => readerUrl(a.href))
+          .filter((url) => url && this.route(new URL(url).pathname) === "note");
+        const href = links.find((url) => new URL(url).searchParams.has("xsec_token")) || links[0];
+        if (!href) continue;
+        const path = new URL(href).pathname;
+        if (seen.has(path)) continue;
+        const image = card.querySelector(".cover img, img:not(.avatar)");
+        const title = text(card, ".title, .note-title") || image?.alt || "无标题笔记";
+        seen.add(path);
+        const cover = readerImage(image);
+        posts.push({
+          href,
+          title,
+          text: title,
+          name: text(card, ".author-wrapper .name, .author .name, .author-name") || "小红书用户",
+          avatar: readerImage(card.querySelector(".author-wrapper img, .author img")),
+          time: text(card, ".date, .time"),
+          photos: cover ? [cover] : []
+        });
+      }
+      return posts;
+    },
+    detail() {
+      if (this.route(location.pathname) !== "note") return null;
+      const root = document.querySelector("#noteContainer, .note-container, .note-detail-mask .note-content");
+      if (!root) return null;
+      const title = text(root, "#detail-title, .note-title");
+      const body = text(root, "#detail-desc, .note-text, .note-content .desc");
+      const photos = [...new Set([...root.querySelectorAll(".media-container img, .swiper-slide img, img.note-image")].map(readerImage).filter(Boolean))];
+      if (!title && !body && !photos.length) return null;
+      const comments = [];
+      for (const item of root.querySelectorAll(".comment-item, .comment-item-sub")) {
+        const content = text(item, ".content, .comment-content, .note-text");
+        if (!content) continue;
+        comments.push({
+          name: text(item, ".author-wrapper .name, .user-name, .name") || "小红书用户",
+          text: content,
+          avatar: readerImage(item.querySelector(".avatar img, img.avatar")),
+          time: text(item, ".date, .time"),
+          photos: [...new Set([...item.querySelectorAll(".comment-picture img, .comment-image img")].map(readerImage).filter(Boolean))]
+        });
+      }
+      return {
+        href: readerUrl(location.href),
+        title: title || (body ? "笔记正文" : "图片笔记"),
+        text: body,
+        name: text(root, ".author-wrapper .name, .author-container .username") || "小红书用户",
+        avatar: readerImage(root.querySelector(".author-wrapper .avatar img, .author-wrapper img.avatar, .author-container img")),
+        time: text(root, ".bottom-container .date, .note-content > .date"),
+        photos,
+        comments
+      };
+    },
+    scrollRoot() {
+      const start = this.route(location.pathname) === "note" ? ".note-scroller, #noteContainer .note-content" : ".note-item";
+      for (let el = document.querySelector(start); el && el !== document.body; el = el.parentElement) {
+        if (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+      }
+      return document.scrollingElement;
+    },
+    blocked() {
+      return [...document.querySelectorAll(".login-container, .login-modal, .fe-captcha-app, #captcha-container")].some((el) => {
+        const style = getComputedStyle(el);
+        return style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0" && el.getClientRects().length > 0;
+      });
+    }
+  };
+  const zhihuSite = (() => {
+    const own = ".im-chat-panel,.im-list-panel,.im-search-view,.im-rail,.im-strip,.im-titlebar";
+    const native = (selector, root = document) => [...root.querySelectorAll(selector)].filter((el) => !el.closest(own));
+    const meta = (root, prop) => root.querySelector(`meta[itemprop="${prop}"]`)?.content?.trim() || "";
+    const bodyText = (el) => el ? (el.innerText || el.textContent || "").trim() : "";
+    const photos = (root) => root ? [...new Set([...root.querySelectorAll("img:not([data-zhihu-emoticon])")].map(readerImage).filter(Boolean))] : [];
+    const questionTitle = () => bodyText(native(".QuestionHeader-title")[0]);
+    function contentLink(raw) {
+      const href = readerUrl(raw);
+      if (!href) return "";
+      const url = new URL(href);
+      if (url.hostname === "zhuanlan.zhihu.com") return /^\/p\/\d+\/?$/.test(url.pathname) ? href : "";
+      return /^\/question\/\d+(?:\/answer\/\d+)?\/?$/.test(url.pathname) ? href : "";
+    }
+    function author(root) {
+      return text(root, ".AuthorInfo-name,.Post-Author .UserLink-link,.AuthorInfo .UserLink-link") || meta(root.querySelector(".AuthorInfo") || root, "name") || "知乎用户";
+    }
+    function comments(root) {
+      return native(".CommentItem,.CommentItemV2", root).map((el) => ({
+        name: text(el, ".CommentItem-meta .UserLink-link,.CommentItemV2-meta .UserLink-link,.UserLink-link") || "知乎用户",
+        text: text(el, ".CommentItem-content,.CommentItemV2-content,.CommentRichText"),
+        avatar: readerImage(el.querySelector(".Avatar")),
+        time: text(el, ".CommentItem-time,.CommentItemV2-time"),
+        photos: photos(el.querySelector(".CommentItem-content,.CommentItemV2-content"))
+      })).filter((item) => item.text || item.photos.length);
+    }
+    function read(root, href, title) {
+      const content = root.querySelector(".RichContent-inner .RichText,.RichContent-inner,.Post-RichText,.RichText.ztext,.RichContent .RichText");
+      const fallback = root.querySelector(".RichContent .RichText,.RichContent,.ContentItem-excerpt");
+      const titleNode = root.querySelector(".ContentItem-title,.Post-Title");
+      const question = root.querySelector('[itemprop="zhihu:question"]');
+      const heading = title || bodyText(titleNode) || (question && meta(question, "name")) || questionTitle();
+      const value = bodyText(content || fallback);
+      if (!href || !heading && !value) return null;
+      return {
+        href,
+        title: heading || "知乎回答",
+        text: value || heading,
+        name: author(root),
+        avatar: readerImage(root.querySelector(".AuthorInfo-avatar,.AuthorInfo .Avatar,.Post-Author .Avatar")),
+        time: text(root, ".ContentItem-time,.Post-Time") || meta(root, "dateModified") || meta(root, "dateCreated"),
+        photos: photos(content || fallback),
+        comments: comments(root)
+      };
+    }
+    function cardLink(root) {
+      const candidates = [
+        ...root.querySelectorAll(".ContentItem-time a[href],a[itemprop='url'][href]"),
+        ...root.querySelectorAll("meta[itemprop='url']"),
+        ...root.querySelectorAll(".ContentItem-title a[href],a[href*='/question/'],a[href*='zhuanlan.zhihu.com/p/']")
+      ].filter((node) => !node.closest(".RichText,.RichContent-inner"))
+        .map((node) => contentLink(node.content || node.getAttribute("href"))).filter(Boolean);
+      const answer = candidates.find((href) => /\/answer\/\d+/.test(new URL(href).pathname));
+      if (answer) return answer;
+      const id = root.getAttribute("data-aid");
+      if (/^\d+$/.test(id)) {
+        const question = candidates.find((url) => /^\/question\/\d+\/?$/.test(new URL(url).pathname));
+        const path = question ? new URL(question).pathname : location.pathname;
+        if (/^\/question\/\d+\/?$/.test(path)) return "https://www.zhihu.com" + path.replace(/\/$/, "") + "/answer/" + id;
+        return "";
+      }
+      return candidates[0] || "";
+    }
+    return {
+      name: "知乎",
+      label: "问答",
+      home: "https://www.zhihu.com/",
+      route(path) {
+        if (location.hostname === "zhuanlan.zhihu.com") return /^\/p\/\d+\/?$/.test(path) ? "note" : "other";
+        if (location.hostname !== "www.zhihu.com") return "other";
+        if (/^\/question\/\d+\/answer\/\d+\/?$/.test(path)) return "note";
+        if (path === "/search" || path === "/search/") return "search";
+        if (["/", "/explore", "/explore/", "/hot", "/hot/", "/follow", "/follow/"].includes(path) || /^\/question\/\d+\/?$/.test(path)) return "explore";
+        return "other";
+      },
+      search(keyword) {
+        return "https://www.zhihu.com/search?type=content&q=" + encodeURIComponent(keyword);
+      },
+      posts() {
+        const seen = new Set(), result = [];
+        for (const root of native(".ContentItem,.HotItem")) {
+          if (root.parentElement?.closest(".ContentItem,.HotItem")) continue;
+          let item;
+          if (root.matches(".HotItem")) {
+            const href = contentLink(root.querySelector("a[href]")?.getAttribute("href"));
+            const title = text(root, ".HotItem-title");
+            if (href && title) item = { href, title, text: text(root, ".HotItem-excerpt") || title, name: "知乎热榜", photos: photos(root.querySelector(".HotItem-img")), time: text(root, ".HotItem-metrics") };
+          } else {
+            item = read(root, cardLink(root));
+          }
+          if (!item || seen.has(item.href)) continue;
+          seen.add(item.href);
+          result.push(item);
+        }
+        return result;
+      },
+      detail() {
+        const href = contentLink(location.href);
+        if (!href) return null;
+        if (location.hostname === "zhuanlan.zhihu.com") {
+          const root = native("article.Post-Main,article.Post-MainColumn,.Post-Main,.Post-MainColumn")[0];
+          return root ? read(root, href, bodyText(native(".Post-Title")[0])) : null;
+        }
+        const answerId = location.pathname.match(/\/answer\/(\d+)/)?.[1];
+        if (!answerId) return null;
+        const roots = native(".AnswerItem");
+        const root = roots.find((el) => {
+          const id = el.getAttribute("data-aid");
+          if (id) return id === answerId;
+          const link = cardLink(el);
+          if (!link) return roots.length === 1;
+          return new URL(link).pathname.replace(/\/$/, "").endsWith("/answer/" + answerId);
+        });
+        return root ? read(root, href, questionTitle()) : null;
+      },
+      scrollRoot() {
+        return document.scrollingElement || document.documentElement;
+      },
+      blocked() {
+        return native(".signFlowModal,.SignFlow,.SignContainer-inner,.Captcha-container,.Captcha,.Unhuman-captcha").some((el) => {
+          const style = getComputedStyle(el);
+          return !!el.getClientRects().length && style.display !== "none" && style.visibility !== "hidden";
+        });
+      }
+    };
+  })();
+  function readerSite(host) {
+    if (host === "www.xiaohongshu.com") return xhsSite;
+    if (host === "www.zhihu.com" || host === "zhuanlan.zhihu.com") return zhihuSite;
+    return null;
+  }
+  const reader = readerSite(location.hostname);
+  const siteHome = reader ? reader.home : "https://www.bilibili.com/";
+
+  function readerUrl(raw) {
+    if (!raw || !reader) return "";
+    try {
+      const url = new URL(raw, location.href);
+      if (url.protocol === "https:" && !url.username && !url.password && !url.port && readerSite(url.hostname) === reader) return url.href;
+    } catch {
+    }
+    return "";
+  }
+  function readerImage(img) {
+    if (!img) return "";
+    const raw = img.dataset.original || img.dataset.actualsrc || img.dataset.src || img.currentSrc || img.getAttribute("src");
+    if (!raw) return "";
+    try {
+      const url = new URL(raw, location.href);
+      if (url.protocol === "http:" && /\.(xhscdn|zhimg)\.com$/.test(url.hostname)) url.protocol = "https:";
+      if (url.protocol === "https:" && !url.username && !url.password) return url.href;
+    } catch {
+    }
+    return "";
+  }
+  function readerPhotos(photos = []) {
+    if (!photos.length) return "";
+    return '<div class="im-thread-pin-photos">' + photos.map((src, i) =>
+      `<img src="${escapeHtml(src)}" alt="图片 ${i + 1}" loading="lazy" referrerpolicy="no-referrer">`
+    ).join("") + "</div>";
+  }
+  function readerMessage(post, link) {
+    const name = post.name || reader.name;
+    const title = post.title || "";
+    const body = post.text && post.text !== title ? post.text : "";
+    const preview = link && body.length > 180 ? body.slice(0, 180) + "…" : body;
+    const cover = link && post.photos?.[0];
+    const bubble = link ? `a href="${escapeHtml(link)}"` : "div";
+    return `${personAvatarHtml("im-msg-avatar", name, post.avatar, name)}
+      <div class="im-msg-content">
+        <span class="im-msg-head"><span class="im-msg-name">${escapeHtml(name)}</span></span>
+        <${bubble} class="im-msg-bubble">
+          ${cover ? `<img class="im-reader-cover" src="${escapeHtml(cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
+          ${title ? `<strong>${escapeHtml(title)}</strong>` : ""}
+          ${preview ? `<span class="im-reader-text">${escapeHtml(preview)}</span>` : ""}
+          ${link ? "" : readerPhotos(post.photos)}
+        </${link ? "a" : "div"}>
+        ${post.time ? `<span class="im-msg-meta">${escapeHtml(post.time)}</span>` : ""}
+      </div>`;
+  }
+  function readerWaiting(container) {
+    if (container.childElementCount) return;
+    const hint = document.createElement("div");
+    hint.className = "im-chat-empty";
+    hint.textContent = "正在读取" + reader.label + "…";
+    container.append(hint);
+    setTimeout(() => {
+      if (hint.isConnected) hint.textContent = "暂无可显示的内容, 可点击右上角的「原版」查看或登录.";
+    }, 5000);
+  }
+  function syncReaderDetail() {
+    const drawer = ensureDetailView();
+    if (!drawer) return;
+    setDetailOpen(true);
+    const body = drawer.querySelector(".im-detail-body");
+    const post = reader.detail();
+    if (!post) {
+      readerWaiting(body);
+      return;
+    }
+    const title = post.title || reader.label;
+    const name = post.name || reader.name;
+    const comments = post.comments || [];
+    const html = `<article class="im-thread-pin">
+      <div class="im-thread-pin-head">
+        ${personAvatarHtml("im-thread-pin-avatar", name, post.avatar, name)}
+        <div class="im-thread-pin-names">
+          <span class="im-thread-pin-name">${escapeHtml(name)}</span>
+          <span class="im-thread-pin-handle">${escapeHtml(post.time)}</span>
+        </div>
+      </div>
+      <h2 class="im-reader-heading">${escapeHtml(title)}</h2>
+      ${post.text && post.text !== title ? `<div class="im-reader-text">${escapeHtml(post.text)}</div>` : ""}
+      ${readerPhotos(post.photos)}
+    </article>` + comments.map((item) => `<div class="im-msg im-msg-other">${readerMessage(item)}</div>`).join("");
+    if (body._readerHtml === html) return;
+    body._readerHtml = html;
+    drawer.querySelector(".im-detail-title").textContent = title;
+    drawer.querySelector(".im-detail-sub").textContent = name;
+    body.innerHTML = html;
+  }
+  function syncReader() {
+    const feed = document.querySelector(".im-feed-col");
+    if (!feed) return;
+    if (routeKind() === "note") return syncReaderDetail();
+    // 小红书会回收视口上方的卡片. 保留已读消息, 同一链接只更新内容.
+    const rows = feed._readerRows ??= new Map();
+    for (const post of reader.posts()) {
+      const href = readerUrl(post.href);
+      if (!href) continue;
+      const key = new URL(href).pathname;
+      let row = rows.get(key);
+      if (!row) {
+        feed.querySelector(".im-chat-empty")?.remove();
+        row = document.createElement("div");
+        row.className = "im-msg im-msg-other";
+        rows.set(key, row);
+        feed.append(row);
+      }
+      const html = readerMessage(post, href);
+      if (row._readerHtml === html) continue;
+      row._readerHtml = html;
+      row.innerHTML = html;
+    }
+    readerWaiting(feed);
+  }
   const entries$1 = [
     ["anime", "番剧", "/anime/"],
     ["guochuang", "国创", "/guochuang/"],
@@ -262,7 +596,9 @@ SOFTWARE.
   const CHAT_KEY = "bilishu-im-chat";
   const ORG_NAME_KEY = "bilishu-im-org-name";
   const HIDE_MEDIA_KEY = "bilishu-im-hide-media";
-  const PINNED = [
+  const PINNED = reader ? [
+    { id: "explore", name: reader.label + "精选", handle: reader.name, path: reader.home, preview: "推荐" + reader.label, tag: "工作台" }
+  ] : [
     { id: "explore", name: "推荐流", handle: "For You", path: "https://www.bilibili.com/", tab: "explore", preview: "推荐信息流同步中", tag: "工作台", bio: "B 站推荐流，按 IM 会话展示。" },
     ...CHANNELS
   ];
@@ -319,9 +655,9 @@ SOFTWARE.
     }
   }
   const SKIN_ORDER = ["dingtalk", "feishu", "wecom"];
-  const RAIL_MSG = [{ key: "explore", label: "消息", icon: "msg", path: "https://www.bilibili.com/" }];
+  const RAIL_MSG = [{ key: "explore", label: "消息", icon: "msg", path: siteHome }];
   const RAIL_XHS = [
-    { key: "explore", label: "消息", icon: "msg", path: "https://www.bilibili.com/" }
+    { key: "explore", label: "消息", icon: "msg", path: siteHome }
   ];
   const STRIP_XHS = [];
   const XHS_SKINS = {
@@ -349,7 +685,7 @@ SOFTWARE.
         { key: "doc", label: "文档", icon: "doc" },
         { key: "aitable", label: "AI表格", icon: "grid" },
         { key: "aimic", label: "AI听记", icon: "mic" },
-        { key: "work", label: "工作台", icon: "work", path: "https://www.bilibili.com/" },
+        { key: "work", label: "工作台", icon: "work", path: siteHome },
         { key: "book", label: "通讯录", icon: "book" },
         { key: "meet", label: "会议", icon: "meet" },
         { key: "cal", label: "日历", icon: "cal" },
@@ -420,7 +756,7 @@ SOFTWARE.
       strip: STRIP_XHS,
       deco: [
         { key: "calendar", label: "日历", icon: "cal" },
-        { key: "worktable", label: "工作台", icon: "work", path: "https://www.bilibili.com/" },
+        { key: "worktable", label: "工作台", icon: "work", path: siteHome },
         { key: "cloud", label: "云文档", icon: "doc" },
         { key: "wiki", label: "知识库", icon: "wiki" },
         { key: "task", label: "任务", icon: "todo" },
@@ -494,7 +830,7 @@ SOFTWARE.
       deco: [
         { key: "smartdoc", label: "智能文档", icon: "file", dot: true },
         { key: "summary", label: "智能总结", icon: "spark" },
-        { key: "work", label: "工作台", icon: "work", path: "https://www.bilibili.com/" },
+        { key: "work", label: "工作台", icon: "work", path: siteHome },
         { key: "book", label: "通讯录", icon: "book" },
         { key: "disk", label: "微盘", icon: "disk" },
         { key: "advanced", label: "高级功能", icon: "apps" }
@@ -1125,6 +1461,11 @@ SOFTWARE.
     return text(document, ".header-avatar-wrap .nickname, .header-entry-mini .nickname") || "我";
   }
   function navigateX(path) {
+    if (reader) {
+      const href = readerUrl(path);
+      if (href) location.assign(href);
+      return;
+    }
     let u;
     try {
       u = new URL(path, location.href);
@@ -1135,6 +1476,7 @@ SOFTWARE.
     location.assign(u.href);
   }
   function navigateSearch(keyword) {
+    if (reader) return navigateX(reader.search(keyword));
     try {
       window.sessionStorage.removeItem("bilishu-im-feed-origin");
     } catch {
@@ -1156,6 +1498,7 @@ SOFTWARE.
     return true;
   }
   function refreshHomeFeed() {
+    if (reader) return location.reload();
     const btn = [...document.querySelectorAll("button")].find((b) => !b.closest(".im-chat-panel,.im-list-panel") && b.textContent.trim() === "换一换");
     if (btn) btn.click();
     else location.reload();
@@ -1164,6 +1507,11 @@ SOFTWARE.
   function loadMoreFeed() {
     if (Date.now() - lastLoad < 900) return;
     lastLoad = Date.now();
+    if (reader) {
+      const root = reader.scrollRoot();
+      if (root) root.scrollBy(0, Math.max(400, root.clientHeight * 0.8));
+      return;
+    }
     window.scrollBy(0, Math.max(400, window.innerHeight * 0.8));
   }
   function badgeCount() {
@@ -8257,6 +8605,90 @@ html.im-theme .im-thread-pin-actions { flex-wrap: wrap; }
 html.im-theme .bili-mini-mask, html.im-theme .bili-mini-login,
 html.im-theme .geetest_panel { z-index: 100000 !important; pointer-events: auto !important; opacity: 1 !important; }
 `;
+  const CSS_READER = `
+/* 保留原站布局供图片懒加载和滚动加载使用. 登录弹层出现时解除皮肤. */
+html.im-theme :is(#root, #app) {
+  position: relative;
+  z-index: 0 !important;
+  opacity: .001 !important;
+  pointer-events: none !important;
+}
+html.im-theme .im-chat-panel > .im-composer,
+html.im-theme .im-create-trigger { display: none !important; }
+@media (min-width: 1001px) {
+  html.im-theme .im-chat-actions :is(.im-reader-search, .xim-skin-btn) { display: none; }
+}
+html.im-theme [data-reader-native] {
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 10px;
+  background: var(--im-accent-soft);
+  color: var(--im-link);
+  cursor: pointer;
+  font: 13px/20px var(--im-font);
+  white-space: nowrap;
+}
+html.im-theme [data-reader-native]:hover { background: var(--im-hover); }
+html.im-theme .im-feed-col .im-msg { margin: 0 0 20px; max-width: min(94%, 720px); }
+html.im-theme .im-feed-col a.im-msg-bubble {
+  display: flow-root;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--im-text);
+}
+html.im-theme .im-feed-col a.im-msg-bubble:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--im-accent);
+}
+html.im-theme .im-msg-bubble strong { font-size: 15px; font-weight: 600; }
+html.im-theme .im-msg-bubble strong + .im-reader-text { margin-top: 5px; color: var(--im-text-2); }
+html.im-theme .im-feed-col .im-msg-bubble img.im-reader-cover {
+  float: right;
+  margin: 0 0 0 16px;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+}
+html.im-theme .im-reader-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html.im-theme .im-reader-heading {
+  font: 600 19px/1.5 var(--im-font);
+  margin: 14px 0 8px;
+  color: var(--im-text);
+  overflow-wrap: anywhere;
+}
+html.im-theme .im-thread-pin .im-reader-text {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--im-text);
+  max-width: 52em;
+}
+html.im-theme :is(.im-msg-avatar, .im-msg-name, .im-thread-pin-avatar, .im-thread-pin-name) { cursor: default; }
+html.im-theme .im-search-view {
+  background: rgb(12 20 36 / 45%);
+  padding: 12vh max(16px, calc(50% - 340px)) 0;
+  box-sizing: border-box;
+}
+html.im-theme .im-search-top { border-radius: 14px 14px 0 0; }
+html.im-theme .im-search-footer { border-radius: 0 0 14px 14px; }
+@media (max-width: 1000px) {
+  html.im-theme.im-skin-lock .im-list-panel { display: none; }
+  html.im-theme.im-skin-lock[data-xim-skin] .im-chat-panel { display: flex; left: var(--im-nav); }
+}
+@media (max-width: 640px) {
+  html.im-theme.im-skin-lock .im-rail { display: none; }
+  html.im-theme.im-skin-lock[data-xim-skin] .im-chat-panel { left: 0; }
+  html.im-theme .im-chat-header { padding-inline: 10px; gap: 5px; }
+  html.im-theme .im-chat-header .im-chat-chip { display: none; }
+  html.im-theme .im-chat-actions { gap: 0; }
+  html.im-theme .im-chat-head-main { min-width: 0; }
+  html.im-theme .im-chat-body { padding-inline: 12px; }
+  html.im-theme .im-feed-col .im-msg { max-width: 100%; }
+  html.im-theme .im-feed-col .im-msg-bubble img.im-reader-cover { width: 64px; height: 64px; margin-left: 8px; }
+}
+`;
   const CSS_COMMENT_THREAD = `
 html.im-theme .im-comment-replies-link {
   display:flex; align-items:center; gap:6px; padding:0; margin:9px 0 5px;
@@ -8316,7 +8748,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
     if (id === "feishu") css2 = CSS_FS + "\n" + CSS_CORE_EXTRA;
     else if (id === "wecom") css2 = CSS_WECOM + "\n" + CSS_CORE_EXTRA;
     else css2 = CSS_DD + "\n" + CSS_CORE_EXTRA;
-    return interpolate(css2, s) + "\n" + CSS_XHS_HOST + "\n" + CSS_X_VIDEO + "\n" + CSS_BILI_HOST + "\n" + CSS_COMMENT_THREAD + "\n" + CSS_SEARCH + "\n" + CSS_CONVERSATION;
+    return interpolate(css2, s) + "\n" + CSS_XHS_HOST + "\n" + CSS_X_VIDEO + "\n" + (reader ? CSS_READER : CSS_BILI_HOST) + "\n" + CSS_COMMENT_THREAD + "\n" + CSS_SEARCH + "\n" + CSS_CONVERSATION;
   }
   const listeners = [];
   function onColorThemeChange(fn) {
@@ -8405,6 +8837,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
   }
   let entryChecked = false;
   function routeKind(pathname = location.pathname) {
+    if (reader) return reader.route(pathname);
     if (/^\/video\/(BV[0-9A-Za-z]{10}|av\d+)(\/|$)/.test(pathname)) return "note";
     if (location.hostname === "search.bilibili.com" || pathname === "/all") return "search";
     if (channelFromPath(pathname)) return "channel";
@@ -8412,6 +8845,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
     return "other";
   }
   function chatIdFromRoute() {
+    if (reader) return routeKind() === "search" ? "search" : "explore";
     if (!entryChecked) {
       entryChecked = true;
       try {
@@ -8954,7 +9388,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
   }
   function renderResults() {
     var _a, _b, _c;
-    if (!view) return;
+    if (!view || reader) return;
     const keyword = view.querySelector(".im-search-query").value.trim();
     const groups = keyword ? PINNED.filter((p) => p.id.startsWith("channel:") && (p.name + p.handle).includes(keyword)) : [];
     const groupHTML = groups.length ? '<h2>群组</h2><div class="im-search-section">' + groups.map((p) => `<a class="im-search-result" href="https://www.bilibili.com${escapeHtml(p.path)}"><span class="im-search-group-icon">${ICONS.msg}</span><span class="im-search-result-copy"><span class="im-search-result-title">${highlight(p.name, keyword)}</span><span class="im-search-result-meta">${escapeHtml(p.handle)} · 分区视频推送</span></span></a>`).join("") + "</div>" : "";
@@ -9038,11 +9472,18 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
     view.setAttribute("aria-modal", "true");
     view.setAttribute("aria-label", "搜索");
     view.innerHTML = `<div class="im-search-top"><form class="im-search-form" role="search"><div class="im-search-input-wrap">${ICONS.search}<input class="im-search-query" aria-label="搜索关键词" placeholder="搜索" autocomplete="off" value="${escapeHtml(routeKind() === "search" ? query() : "")}"/><button type="button" data-search-clear>清除</button></div><button class="im-search-submit" type="submit">搜索</button><button type="button" class="im-search-close" data-search-close aria-label="关闭搜索">×</button></form><div class="im-search-toolbar"><div class="im-search-tabs" role="tablist" aria-label="搜索类型">${["综合", "视频", "群组"].map((t, i) => `<button role="tab" aria-selected="${i === 0}" data-search-tab="${t}">${t}</button>`).join("")}</div><button class="im-search-filter" aria-expanded="false">${ICONS.sortDown} 筛选</button></div><div class="im-search-filters" hidden>${sorts.map((s) => `<button data-sort="${s}">${s}</button>`).join("")}</div></div><div class="im-search-results" aria-live="polite"></div><footer class="im-search-footer"><span>Enter 搜索</span><span>Esc 退出搜索</span></footer>`;
+    if (reader) {
+      view.querySelector(".im-search-query").placeholder = "搜索" + reader.name;
+      view.querySelector(".im-search-toolbar").remove();
+      view.querySelector(".im-search-filters").remove();
+      view.querySelector(".im-search-results").remove();
+    }
     document.body.append(view);
     backgroundInert(true);
     view.querySelector("form").addEventListener("submit", (e) => {
       e.preventDefault();
       const val = view.querySelector("input").value.trim();
+      if (reader && val) closeSearchView();
       if (val) navigateSearch(val);
     });
     view.querySelector("input").addEventListener("input", renderResults);
@@ -9129,6 +9570,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
         }
       }, true);
     }
+    if (reader) return;
     const key = routeKind() === "search" ? routeKey() : "";
     if (key !== lastRoute) {
       const wasSearch = !!lastRoute;
@@ -9487,6 +9929,15 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
         </div>
       </div>`;
       (document.body || document.documentElement).appendChild(panel);
+      if (reader) {
+        const actions = panel.querySelector(".im-chat-actions");
+        actions.insertAdjacentHTML("afterbegin", `
+          <button type="button" data-reader-native title="切回原版${reader.name}">原版</button>
+          <button type="button" class="im-icon-btn im-reader-search" title="搜索">${ICONS.search}</button>
+          <button type="button" class="im-icon-btn xim-skin-btn" title="切换外观">${ICONS.swap}</button>`);
+        actions.querySelector("[data-reader-native]").addEventListener("click", nativeMode);
+        actions.querySelector(".im-reader-search").addEventListener("click", openSearchView);
+      }
       bindComposer(panel);
       (_a = panel.querySelector('[data-act="hide-media"]')) == null ? void 0 : _a.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -9515,7 +9966,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       const feed = body == null ? void 0 : body.querySelector(".im-feed-col");
       feed == null ? void 0 : feed.addEventListener("scroll", onChatScroll);
       feed == null ? void 0 : feed.addEventListener("wheel", onChatWheel, { passive: true });
-      feed == null ? void 0 : feed.addEventListener("click", onMsgClick);
+      if (!reader) feed?.addEventListener("click", onMsgClick);
       feed == null ? void 0 : feed.addEventListener("pointerover", (e) => {
         const q = e.target.closest(".im-quote");
         if (q) showQuoteFloat(q);
@@ -9589,7 +10040,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       }
       if (title) title.textContent = name2;
       if (chips) chips.innerHTML = isMaskTitle() ? "" : `<a class="im-chat-chip">搜索</a>`;
-      if (sub) sub.textContent = "全网视频";
+      if (sub) sub.textContent = reader ? reader.name + "搜索结果" : "全网视频";
       return;
     } else if (routeKind() === "bookmark" || id === "bookmark") {
       const isLikes = location.pathname.startsWith("/i/history/likes");
@@ -9899,6 +10350,11 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
     var _a, _b, _c;
     // 先显示会话界面, 等原站解析完再读取卡片和移动评论组件.
     if (document.readyState === "loading") return;
+    if (reader) {
+      if (!document.documentElement.classList.contains(ROOT_CLASS)) return;
+      syncSearchView();
+      return syncReader();
+    }
     syncNativeCommentEditor();
     syncSearchView();
     if (syncDetailDrawer()) return;
@@ -10562,6 +11018,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       openImImageModal(media.src, photos);
       return;
     }
+    if (reader) return;
     const longtext = e.target.closest(".im-longtext");
     if (longtext) {
       longtext.classList.toggle("is-open");
@@ -10776,13 +11233,14 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
     syncComposerPlaceholder();
   }
   function closeDetailTo() {
-    if (!statusInfo()) return closeDetailDrawer();
+    if (!reader && !statusInfo()) return closeDetailDrawer();
     // 导航期间保留详情, 避免先露出底层页面. 只有上一页确实是站内列表时才后退.
     const nav = window.navigation;
     const previous = nav?.currentEntry && nav.entries()[nav.currentEntry.index - 1]?.url;
     if (previous) {
       const url = new URL(previous);
-      if (url.origin === location.origin && ["explore", "channel"].includes(routeKind(url.pathname))) {
+      const lists = reader ? ["explore", "search"] : ["explore", "channel"];
+      if (url.origin === location.origin && lists.includes(routeKind(url.pathname))) {
         history.back();
         return;
       }
@@ -10832,6 +11290,14 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       dragging = 0;
     });
     (_a = el.querySelector(".im-detail-back")) == null ? void 0 : _a.addEventListener("click", closeDetailTo);
+    if (reader) {
+      el.querySelector(".im-detail-actions").remove();
+      const body = el.querySelector(".im-detail-body");
+      body.addEventListener("click", onMsgClick);
+      body.addEventListener("scroll", onChatScroll);
+      body.addEventListener("wheel", onChatWheel, { passive: true });
+      return el;
+    }
     (_b = el.querySelector(".im-detail-expand")) == null ? void 0 : _b.addEventListener("click", async (e) => {
       e.stopPropagation();
       const btn = e.currentTarget;
@@ -10959,10 +11425,18 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
   }
   function resetChatMessages() {
     closeDetailDrawer();
+    if (reader) {
+      detailView?.remove();
+      detailView = null;
+      closeImImageModal();
+    }
     closeImVideoModal();
     seen.clear();
     const feed = document.querySelector(".im-feed-col");
-    if (feed) feed.innerHTML = "";
+    if (feed) {
+      feed.innerHTML = "";
+      if (reader) delete feed._readerRows;
+    }
     syncChatMessages();
   }
   function railIcon(key) {
@@ -11118,7 +11592,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       panel.appendChild(head);
     }
     const kw = skin.compact && routeKind() === "search" ? new URLSearchParams(location.search).get("keyword") || new URLSearchParams(location.search).get("q") || "" : "";
-    const searchHtml = skin.compact ? `<div class="im-list-search">${ICONS.search}<input class="im-list-search-input" type="text" placeholder="搜索视频" value="${escapeHtml(kw)}" /></div>` : "";
+    const searchHtml = skin.compact ? `<div class="im-list-search">${ICONS.search}<input class="im-list-search-input" type="text" placeholder="搜索${reader ? reader.label : "视频"}" value="${escapeHtml(kw)}" /></div>` : "";
     const titleOrChips = `<div class="im-list-chips">
       <button type="button" class="im-chip${filterUnread ? "" : " active"}" data-chip="all">消息</button>
       <button type="button" class="im-chip${filterUnread ? " active" : ""}" data-chip="unread">未读</button>
@@ -11298,7 +11772,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       if (pin.id === "profile") {
         const p = nativeProfilePath();
         navigateX(p || pin.path);
-      } else if (pin.id === chatIdFromRoute() && (routeKind() === "explore" || routeKind() === "channel")) {
+      } else if (!reader && pin.id === chatIdFromRoute() && (routeKind() === "explore" || routeKind() === "channel")) {
         refreshHomeFeed();
       } else {
         navigateX(pin.path);
@@ -11377,7 +11851,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       <button type="button" class="xim-skin-item" data-mode="auto" aria-pressed="${auto}">
         <span>跟随系统明暗</span>${auto ? `<span class="ok">${ICONS.check}</span>` : ""}
       </button>
-      <button type="button" class="xim-skin-item" data-mode="native"><span>原版 B 站</span></button>`;
+      <button type="button" class="xim-skin-item" data-mode="native"><span>原版 ${reader ? reader.name : "B 站"}</span></button>`;
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-mode='auto']")) {
         close();
@@ -11490,6 +11964,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
     removeSearchView();
     closeCreateMenu();
     closeImVideoModal();
+    if (reader) closeImImageModal();
     (_a = document.querySelector(".im-titlebar")) == null ? void 0 : _a.remove();
     (_b = document.querySelector(".im-rail")) == null ? void 0 : _b.remove();
     (_c = document.querySelector(".im-strip")) == null ? void 0 : _c.remove();
@@ -11537,9 +12012,9 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
         }
       });
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    const version = "0.6.4";
+    const version = "0.7.0";
     console.info(`[xhs-im] v${version} loaded, skin=${currentSkinId()}`);
-    installSearchCapture();
+    if (!reader) installSearchCapture();
     let shadowSyncTimer = 0;
     document.addEventListener("bilishu-native-update", () => {
       if (shadowSyncTimer || getViewMode() !== "im") return;
@@ -11572,11 +12047,16 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       }
       style.textContent = skinCss();
     }
+    function nativePageRequired() {
+      if (routeKind() === "other") return true;
+      return reader && (performance.getEntriesByType("navigation")[0]?.responseStatus >= 400 || reader.blocked());
+    }
     function applyTheme() {
       var _a, _b, _c;
       const html = document.documentElement;
       if (!html) return;
-      if (routeKind() === "other") {
+      if (nativePageRequired()) {
+        if (reader) document.querySelector(".xim-fab")?.remove();
         removeShell();
         (_a = document.getElementById(STYLE_ID)) == null ? void 0 : _a.remove();
         removeFavicon();
@@ -11619,7 +12099,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       syncTitle();
     }
     onColorThemeChange(() => {
-      if (getViewMode() !== "im") return;
+      if (getViewMode() !== "im" || nativePageRequired()) return;
       ensureTitlebar();
       ensureRail();
       bindSkinButtons();
@@ -11629,6 +12109,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       patchHistory(scheduleApply);
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => {
+          if (reader && nativePageRequired()) return applyTheme();
           if (!document.documentElement.classList.contains(ROOT_CLASS)) return;
           syncChatMessages();
           syncTitle();
@@ -11643,16 +12124,30 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
           var _a;
           return !((_a = r.target.nodeType === 1 ? r.target : r.target.parentElement) == null ? void 0 : _a.closest(".im-chat-panel,.im-list-panel,.im-rail,.im-strip,.im-titlebar,.xim-skin-menu,.im-search-view,.im-create-menu"));
         })) return;
-        if (getViewMode() !== "im") return;
+        if (!reader && getViewMode() !== "im") return;
         if (moTimer) return;
         moTimer = window.setTimeout(() => {
           moTimer = 0;
+          if (reader) {
+            const show = !nativePageRequired();
+            if (getViewMode() !== "im") {
+              if (show !== !!document.querySelector(".xim-fab")) applyTheme();
+              return;
+            }
+            if (show !== document.documentElement.classList.contains(ROOT_CLASS)) return applyTheme();
+            if (!show) return;
+          }
           syncChatMessages();
           syncListFromFeed();
           refreshMe();
         }, 200);
       });
-      mo.observe(document.body, { childList: true, subtree: true });
+      const options = { childList: true, subtree: true };
+      if (reader) {
+        options.characterData = true;
+        options.attributeFilter = ["class", "style", "hidden", "src", "data-src", "href"];
+      }
+      mo.observe(document.body, options);
     }
     bootstrap();
   }

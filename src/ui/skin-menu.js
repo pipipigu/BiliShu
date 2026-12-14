@@ -54,7 +54,7 @@
       <button type="button" class="xim-skin-item" data-mode="auto" aria-pressed="${auto}">
         <span>跟随系统明暗</span>${auto ? `<span class="ok">${ICONS.check}</span>` : ""}
       </button>
-      <button type="button" class="xim-skin-item" data-mode="native"><span>原版 B 站</span></button>`;
+      <button type="button" class="xim-skin-item" data-mode="native"><span>原版 ${reader ? reader.name : "B 站"}</span></button>`;
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-mode='auto']")) {
         close();

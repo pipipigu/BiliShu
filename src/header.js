@@ -1,13 +1,16 @@
 // ==UserScript==
 // @name         BiliShu · B站飞书会议皮肤
 // @namespace    bilishu.local
-// @version      0.6.4
+// @version      0.7.0
 // @updateURL    https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
 // @downloadURL  https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
 // @author       czm15053 (upstream) / BiliShu adaptation
-// @description  基于 czm15053/linuxdo-idea-ui 的 xhs 模块直接移植：原版飞书导航、会话、气泡、详情与主题，适配 B 站首页、搜索和视频。
+// @description  用飞书、企业微信或钉钉界面浏览 B 站、小红书和知乎，支持搜索、详情和深色模式。
 // @match        https://www.bilibili.com/*
 // @match        https://search.bilibili.com/*
+// @match        https://www.xiaohongshu.com/*
+// @match        https://www.zhihu.com/*
+// @match        https://zhuanlan.zhihu.com/p/*
 // @grant        none
 // @run-at       document-start
 // @noframes

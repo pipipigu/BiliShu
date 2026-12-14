@@ -1,6 +1,12 @@
-# BiliShu · B站飞书皮肤
+# BiliShu · B 站、小红书和知乎的聊天界面
 
-把 B 站伪装成飞书的油猴脚本。
+一个油猴脚本, 支持飞书、企业微信和钉钉三套皮肤.
+
+- [B 站](https://www.bilibili.com/) 支持推荐流、分区、搜索、视频和评论.
+- [小红书](https://www.xiaohongshu.com/explore) 支持推荐、搜索、笔记正文、图片和已加载的评论.
+- [知乎](https://www.zhihu.com/) 支持推荐、热榜、搜索、问题下的回答、单条回答和专栏文章.
+
+按 `Ctrl+K` 或 `⌘+K` 搜索当前站点. 小红书和知乎只展示网页已加载的内容. 如需登录、播放视频、评论或处理未显示的内容, 点击右上角的 "原版". 在原网页点 "切回 IM" 恢复皮肤.
 
 ## 效果展示
 
@@ -30,13 +36,14 @@
 
 1. 浏览器安装 [Tampermonkey](https://www.tampermonkey.net/) 等用户脚本管理器
 2. 点击安装脚本：[bilishu.user.js](https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js)
-3. 打开 [bilibili.com](https://www.bilibili.com/) 即可
+3. 打开上方任一支持的网站. 从旧版更新时, 如果油猴提示新增网站权限, 确认后刷新网页. 各域名分别保存皮肤和明暗设置.
 
 ## 开发
 
 修改 [src](src/) 下的源码. [main.js](src/main.js) 负责启动, 各 JS 文件共享同一个闭包. 新文件需按依赖顺序加入 [build.mjs](build.mjs).
 
 - [bilibili](src/bilibili/) 适配 B 站页面和原生操作.
+- [sites](src/sites/) 读取小红书和知乎的页面内容并展示为会话.
 - [chat](src/chat/), [comments](src/comments/) 和 [media](src/media/) 分别处理会话, 评论和媒体.
 - [ui](src/ui/) 管理界面, [styles](src/styles/) 存放样式和皮肤, [config](src/config/) 存放配置.
 

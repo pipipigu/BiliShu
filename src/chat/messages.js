@@ -80,6 +80,11 @@
     var _a, _b, _c;
     // 先显示会话界面, 等原站解析完再读取卡片和移动评论组件.
     if (document.readyState === "loading") return;
+    if (reader) {
+      if (!document.documentElement.classList.contains(ROOT_CLASS)) return;
+      syncSearchView();
+      return syncReader();
+    }
     syncNativeCommentEditor();
     syncSearchView();
     if (syncDetailDrawer()) return;

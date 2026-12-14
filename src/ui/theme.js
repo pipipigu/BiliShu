@@ -8,7 +8,7 @@
     if (id === "feishu") css2 = CSS_FS + "\n" + CSS_CORE_EXTRA;
     else if (id === "wecom") css2 = CSS_WECOM + "\n" + CSS_CORE_EXTRA;
     else css2 = CSS_DD + "\n" + CSS_CORE_EXTRA;
-    return interpolate(css2, s) + "\n" + CSS_XHS_HOST + "\n" + CSS_X_VIDEO + "\n" + CSS_BILI_HOST + "\n" + CSS_COMMENT_THREAD + "\n" + CSS_SEARCH + "\n" + CSS_CONVERSATION;
+    return interpolate(css2, s) + "\n" + CSS_XHS_HOST + "\n" + CSS_X_VIDEO + "\n" + (reader ? CSS_READER : CSS_BILI_HOST) + "\n" + CSS_COMMENT_THREAD + "\n" + CSS_SEARCH + "\n" + CSS_CONVERSATION;
   }
   const listeners = [];
   function onColorThemeChange(fn) {
