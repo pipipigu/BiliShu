@@ -1,9 +1,15 @@
   function run() {
-    if (!document.documentElement) {
-      requestAnimationFrame(run);
+    if (window.top !== window.self || routeKind() === "other") return;
+    // document-start 可能早于 <html>. 在 body 出现的同一轮挂载, 不等首帧或外部脚本.
+    if (!document.body) {
+      const ready = new MutationObserver(() => {
+        if (!document.body) return;
+        ready.disconnect();
+        run();
+      });
+      ready.observe(document, { childList: true, subtree: true });
       return;
     }
-    if (window.top !== window.self || routeKind() === "other") return;
     document.addEventListener("play", (e) => {
       if (getViewMode() === "im" && document.documentElement.classList.contains(ROOT_CLASS) && e.target.tagName === "VIDEO" && (document.documentElement.classList.contains("im-hide-media") || !e.target.closest(".xim-video-lifted"))) e.target.pause();
     }, true);
@@ -60,20 +66,14 @@
         removeFavicon();
         return;
       }
-      applyColorMode();
+      ensureNativeFab();
       if (getViewMode() !== "im") {
-        html.classList.remove(ROOT_CLASS);
         (_b = document.getElementById(STYLE_ID)) == null ? void 0 : _b.remove();
         removeShell();
         removeFavicon();
-        ensureNativeFab();
         return;
       }
-      if (getViewMode() === "im") {
-        injectStyle();
-        applyRootAttrs();
-      }
-      if (!document.body) return;
+      injectStyle();
       const kind = routeKind();
       if (kind === "compose" || kind === "other") {
         removeChatPanel();
@@ -109,20 +109,18 @@
       bindSkinButtons();
     });
     function bootstrap() {
-      if (!document.documentElement) {
-        requestAnimationFrame(bootstrap);
-        return;
-      }
-      if (getViewMode() === "im") {
-        injectStyle();
-        applyRootAttrs();
-      }
-      if (!document.body) {
-        requestAnimationFrame(bootstrap);
-        return;
-      }
-      requestAnimationFrame(scheduleApply);
+      applyTheme();
       patchHistory(scheduleApply);
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+          if (!document.documentElement.classList.contains(ROOT_CLASS)) return;
+          syncChatMessages();
+          syncTitle();
+        }, { once: true });
+      }
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) applyTheme();
+      });
       let moTimer = 0;
       const mo = new MutationObserver((records2) => {
         if (!records2.some((r) => {
@@ -138,21 +136,8 @@
           refreshMe();
         }, 200);
       });
-      const startObs = () => {
-        if (!document.body) {
-          requestAnimationFrame(startObs);
-          return;
-        }
-        mo.observe(document.body, { childList: true, subtree: true });
-      };
-      startObs();
+      mo.observe(document.body, { childList: true, subtree: true });
     }
-    if (getViewMode() === "im") applyRootAttrs();
-    if (document.readyState === "loading") {
-      if (getViewMode() === "im") injectStyle();
-      document.addEventListener("DOMContentLoaded", bootstrap);
-    } else {
-      bootstrap();
-    }
+    bootstrap();
   }
   run();

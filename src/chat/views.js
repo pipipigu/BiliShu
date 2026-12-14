@@ -61,8 +61,18 @@
     syncComposerPlaceholder();
   }
   function closeDetailTo() {
-    closeDetailDrawer();
-    if (statusInfo()) navigateX(pinnedById(chatIdFromRoute()).path);
+    if (!statusInfo()) return closeDetailDrawer();
+    // 导航期间保留详情, 避免先露出底层页面. 只有上一页确实是站内列表时才后退.
+    const nav = window.navigation;
+    const previous = nav?.currentEntry && nav.entries()[nav.currentEntry.index - 1]?.url;
+    if (previous) {
+      const url = new URL(previous);
+      if (url.origin === location.origin && ["explore", "channel"].includes(routeKind(url.pathname))) {
+        history.back();
+        return;
+      }
+    }
+    navigateX(pinnedById(chatIdFromRoute()).path);
   }
   function ensureDetailView() {
     var _a, _b, _c;
