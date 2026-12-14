@@ -43,8 +43,8 @@ display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
 display: inline-flex; align-items: center; gap: 3px;
       height: 18px; padding: 0 5px; border-radius: 4px;
       font-size: 11px; line-height: 1; white-space: nowrap;
-      color: var(--im-blue) !important; background: var(--im-blue-soft);
-      border: 1px solid #C9E2FF !important;
+      color: var(--im-link) !important; background: var(--im-accent-soft);
+      border: 1px solid var(--im-border-strong) !important;
       text-decoration: none !important; cursor: pointer;
 }
 

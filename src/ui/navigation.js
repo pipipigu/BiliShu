@@ -45,7 +45,7 @@
       </div>`;
     const real = skin.real.map((it) => itemHtml(it, it.key === on)).join("");
     const deco = skin.deco.map((it) => itemHtml(it, false)).join("");
-    const search = skin.compact ? "" : `<button class="im-search-launcher" type="button" aria-label="搜索 (Ctrl + K)">${ICONS.search}<span>搜索 (Ctrl + K)</span></button>`;
+    const search = skin.compact ? "" : `<button class="im-search-launcher" type="button" aria-label="搜索 (Ctrl + K)">${ICONS.search}<span>搜索</span><kbd>Ctrl K</kbd></button>`;
     const groups = skin.groups ? `<div class="im-rail-groups"><div class="im-rail-group-title"><span>分组</span></div>
         ${[["unread", "未读", "mail"], ["at", "@我", "at"], ["single", "单聊", "user"], ["group", "群聊", "msg"], ["marked", "标记", "bookmark"]].map(
       ([k, l, i]) => `<div class="im-rail-item" data-group="${k}" role="button">${ICONS[i] || ICONS.msg}<span>${l}</span></div>`

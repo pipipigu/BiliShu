@@ -42,6 +42,7 @@
     }
     const el = document.createElement("div");
     el.className = "xim-skin-menu";
+    const auto = getColorTheme() === "auto";
     el.innerHTML = `<button type="button" class="xim-skin-item${currentSkinId() === DEFAULT_SKIN_ID ? " active" : ""}" data-mode="default">
       <span>切回默认 · ${SKINS[DEFAULT_SKIN_ID].label}</span>${currentSkinId() === DEFAULT_SKIN_ID ? `<span class="ok">${ICONS.check}</span>` : ""}
     </button>
@@ -49,8 +50,17 @@
       (id) => `<button type="button" class="xim-skin-item${id === currentSkinId() ? " active" : ""}" data-skin="${id}">
         <span>${SKINS[id].label}</span>${id === currentSkinId() ? `<span class="ok">${ICONS.check}</span>` : ""}
       </button>`
-    ).join("") + `<div class="xim-skin-sep"></div><button type="button" class="xim-skin-item" data-mode="native"><span>原版 B 站</span></button>`;
+    ).join("") + `<div class="xim-skin-sep"></div>
+      <button type="button" class="xim-skin-item" data-mode="auto" aria-pressed="${auto}">
+        <span>跟随系统明暗</span>${auto ? `<span class="ok">${ICONS.check}</span>` : ""}
+      </button>
+      <button type="button" class="xim-skin-item" data-mode="native"><span>原版 B 站</span></button>`;
     el.addEventListener("click", (e) => {
+      if (e.target.closest("[data-mode='auto']")) {
+        close();
+        setColorTheme(auto ? (isDarkEffective() ? "dark" : "light") : "auto");
+        return;
+      }
       const def = e.target.closest("[data-mode='default']");
       if (def) {
         setSkinId(DEFAULT_SKIN_ID);

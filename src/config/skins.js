@@ -84,7 +84,7 @@
       letter: "飞",
       railWidth: 230,
       nav2Width: 0,
-      stripWidth: 48,
+      stripWidth: 0,
       listWidth: 360,
       titlebarHeight: 0,
       railMin: 180,

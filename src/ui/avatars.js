@@ -105,7 +105,7 @@
     const label = len === 4 ? `${escapeHtml(chars[0] + chars[1])}<br>${escapeHtml(chars[2] + chars[3])}` : escapeHtml(text2);
     const inner = `<span class="im-avatar-text" data-len="${len}">${label}</span>`;
     if (hollow) {
-      return `<span class="${cls} is-text-avatar is-hollow" style="background:#fff;color:${color};border:1.5px solid ${color}">${inner}</span>`;
+      return `<span class="${cls} is-text-avatar is-hollow" style="--avatar-color:${color}">${inner}</span>`;
     }
     return `<span class="${cls} is-text-avatar is-solid" style="background:${color};border:1.5px solid ${color}">${inner}</span>`;
   }

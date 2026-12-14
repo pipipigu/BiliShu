@@ -29,8 +29,7 @@
     applyColorMode();
   }
   function toggleColorTheme() {
-    const cur = getColorTheme();
-    setColorTheme(cur === "auto" ? "dark" : cur === "dark" ? "light" : "auto");
+    setColorTheme(isDarkEffective() ? "light" : "dark");
   }
   function systemDark() {
     var _a;
@@ -45,9 +44,9 @@
   function applyColorMode() {
     const html = document.documentElement;
     if (!html) return;
-    html.classList.toggle(DARK_CLASS, isDarkEffective());
-    html.setAttribute("data-xim-dark", isDarkEffective() ? "1" : "0");
-    html.style.colorScheme = isDarkEffective() ? "dark" : "light";
+    const dark = isDarkEffective();
+    html.classList.toggle(DARK_CLASS, dark);
+    html.setAttribute("data-xim-dark", dark ? "1" : "0");
     html.classList.add(ROOT_CLASS);
     for (const fn of listeners) fn();
   }

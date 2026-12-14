@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BiliShu · B站飞书会议皮肤
 // @namespace    bilishu.local
-// @version      0.6.2
+// @version      0.6.3
 // @updateURL    https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
 // @downloadURL  https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
 // @author       czm15053 (upstream) / BiliShu adaptation
