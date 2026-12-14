@@ -1,7 +1,9 @@
 // ==UserScript==
 // @name         BiliShu · B站飞书会议皮肤
 // @namespace    bilishu.local
-// @version      0.6.1
+// @version      0.6.2
+// @updateURL    https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
+// @downloadURL  https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
 // @author       czm15053 (upstream) / BiliShu adaptation
 // @description  基于 czm15053/linuxdo-idea-ui 的 xhs 模块直接移植：原版飞书导航、会话、气泡、详情与主题，适配 B 站首页、搜索和视频。
 // @match        https://www.bilibili.com/*
@@ -11442,7 +11444,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
         }
       });
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    const version = "0.6.1";
+    const version = "0.6.2";
     console.info(`[xhs-im] v${version} loaded, skin=${currentSkinId()}`);
     installSearchCapture();
     let shadowSyncTimer = 0;

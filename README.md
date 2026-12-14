@@ -23,7 +23,7 @@
 ## 安装
 
 1. 浏览器安装 [Tampermonkey](https://www.tampermonkey.net/) 等用户脚本管理器
-2. 点击安装脚本：[bilishu.user.js](https://github.com/Jack-Cherish/BiliShu/raw/main/bilishu.user.js)
+2. 点击安装脚本：[bilishu.user.js](https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js)
 3. 打开 [bilibili.com](https://www.bilibili.com/) 即可
 
 ## 教程
