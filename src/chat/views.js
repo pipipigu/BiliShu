@@ -61,13 +61,14 @@
     syncComposerPlaceholder();
   }
   function closeDetailTo() {
-    if (!statusInfo()) return closeDetailDrawer();
+    if (!reader && !statusInfo()) return closeDetailDrawer();
     // 导航期间保留详情, 避免先露出底层页面. 只有上一页确实是站内列表时才后退.
     const nav = window.navigation;
     const previous = nav?.currentEntry && nav.entries()[nav.currentEntry.index - 1]?.url;
     if (previous) {
       const url = new URL(previous);
-      if (url.origin === location.origin && ["explore", "channel"].includes(routeKind(url.pathname))) {
+      const lists = reader ? ["explore", "search"] : ["explore", "channel"];
+      if (url.origin === location.origin && lists.includes(routeKind(url.pathname))) {
         history.back();
         return;
       }
@@ -117,6 +118,14 @@
       dragging = 0;
     });
     (_a = el.querySelector(".im-detail-back")) == null ? void 0 : _a.addEventListener("click", closeDetailTo);
+    if (reader) {
+      el.querySelector(".im-detail-actions").remove();
+      const body = el.querySelector(".im-detail-body");
+      body.addEventListener("click", onMsgClick);
+      body.addEventListener("scroll", onChatScroll);
+      body.addEventListener("wheel", onChatWheel, { passive: true });
+      return el;
+    }
     (_b = el.querySelector(".im-detail-expand")) == null ? void 0 : _b.addEventListener("click", async (e) => {
       e.stopPropagation();
       const btn = e.currentTarget;
@@ -244,9 +253,17 @@
   }
   function resetChatMessages() {
     closeDetailDrawer();
+    if (reader) {
+      detailView?.remove();
+      detailView = null;
+      closeImImageModal();
+    }
     closeImVideoModal();
     seen.clear();
     const feed = document.querySelector(".im-feed-col");
-    if (feed) feed.innerHTML = "";
+    if (feed) {
+      feed.innerHTML = "";
+      if (reader) delete feed._readerRows;
+    }
     syncChatMessages();
   }

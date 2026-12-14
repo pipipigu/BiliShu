@@ -171,6 +171,11 @@
     return text(document, ".header-avatar-wrap .nickname, .header-entry-mini .nickname") || "我";
   }
   function navigateX(path) {
+    if (reader) {
+      const href = readerUrl(path);
+      if (href) location.assign(href);
+      return;
+    }
     let u;
     try {
       u = new URL(path, location.href);
@@ -181,6 +186,7 @@
     location.assign(u.href);
   }
   function navigateSearch(keyword) {
+    if (reader) return navigateX(reader.search(keyword));
     try {
       window.sessionStorage.removeItem("bilishu-im-feed-origin");
     } catch {
@@ -202,6 +208,7 @@
     return true;
   }
   function refreshHomeFeed() {
+    if (reader) return location.reload();
     const btn = [...document.querySelectorAll("button")].find((b) => !b.closest(".im-chat-panel,.im-list-panel") && b.textContent.trim() === "换一换");
     if (btn) btn.click();
     else location.reload();
@@ -210,6 +217,11 @@
   function loadMoreFeed() {
     if (Date.now() - lastLoad < 900) return;
     lastLoad = Date.now();
+    if (reader) {
+      const root = reader.scrollRoot();
+      if (root) root.scrollBy(0, Math.max(400, root.clientHeight * 0.8));
+      return;
+    }
     window.scrollBy(0, Math.max(400, window.innerHeight * 0.8));
   }
   function badgeCount() {

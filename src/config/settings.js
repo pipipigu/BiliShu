@@ -11,7 +11,9 @@
   const CHAT_KEY = "bilishu-im-chat";
   const ORG_NAME_KEY = "bilishu-im-org-name";
   const HIDE_MEDIA_KEY = "bilishu-im-hide-media";
-  const PINNED = [
+  const PINNED = reader ? [
+    { id: "explore", name: reader.label + "精选", handle: reader.name, path: reader.home, preview: "推荐" + reader.label, tag: "工作台" }
+  ] : [
     { id: "explore", name: "推荐流", handle: "For You", path: "https://www.bilibili.com/", tab: "explore", preview: "推荐信息流同步中", tag: "工作台", bio: "B 站推荐流，按 IM 会话展示。" },
     ...CHANNELS
   ];

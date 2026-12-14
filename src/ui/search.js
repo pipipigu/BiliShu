@@ -65,7 +65,7 @@
   }
   function renderResults() {
     var _a, _b, _c;
-    if (!view) return;
+    if (!view || reader) return;
     const keyword = view.querySelector(".im-search-query").value.trim();
     const groups = keyword ? PINNED.filter((p) => p.id.startsWith("channel:") && (p.name + p.handle).includes(keyword)) : [];
     const groupHTML = groups.length ? '<h2>群组</h2><div class="im-search-section">' + groups.map((p) => `<a class="im-search-result" href="https://www.bilibili.com${escapeHtml(p.path)}"><span class="im-search-group-icon">${ICONS.msg}</span><span class="im-search-result-copy"><span class="im-search-result-title">${highlight(p.name, keyword)}</span><span class="im-search-result-meta">${escapeHtml(p.handle)} · 分区视频推送</span></span></a>`).join("") + "</div>" : "";
@@ -149,11 +149,18 @@
     view.setAttribute("aria-modal", "true");
     view.setAttribute("aria-label", "搜索");
     view.innerHTML = `<div class="im-search-top"><form class="im-search-form" role="search"><div class="im-search-input-wrap">${ICONS.search}<input class="im-search-query" aria-label="搜索关键词" placeholder="搜索" autocomplete="off" value="${escapeHtml(routeKind() === "search" ? query() : "")}"/><button type="button" data-search-clear>清除</button></div><button class="im-search-submit" type="submit">搜索</button><button type="button" class="im-search-close" data-search-close aria-label="关闭搜索">×</button></form><div class="im-search-toolbar"><div class="im-search-tabs" role="tablist" aria-label="搜索类型">${["综合", "视频", "群组"].map((t, i) => `<button role="tab" aria-selected="${i === 0}" data-search-tab="${t}">${t}</button>`).join("")}</div><button class="im-search-filter" aria-expanded="false">${ICONS.sortDown} 筛选</button></div><div class="im-search-filters" hidden>${sorts.map((s) => `<button data-sort="${s}">${s}</button>`).join("")}</div></div><div class="im-search-results" aria-live="polite"></div><footer class="im-search-footer"><span>Enter 搜索</span><span>Esc 退出搜索</span></footer>`;
+    if (reader) {
+      view.querySelector(".im-search-query").placeholder = "搜索" + reader.name;
+      view.querySelector(".im-search-toolbar").remove();
+      view.querySelector(".im-search-filters").remove();
+      view.querySelector(".im-search-results").remove();
+    }
     document.body.append(view);
     backgroundInert(true);
     view.querySelector("form").addEventListener("submit", (e) => {
       e.preventDefault();
       const val = view.querySelector("input").value.trim();
+      if (reader && val) closeSearchView();
       if (val) navigateSearch(val);
     });
     view.querySelector("input").addEventListener("input", renderResults);
@@ -240,6 +247,7 @@
         }
       }, true);
     }
+    if (reader) return;
     const key = routeKind() === "search" ? routeKey() : "";
     if (key !== lastRoute) {
       const wasSearch = !!lastRoute;

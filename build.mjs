@@ -34,6 +34,7 @@ const styles = [
   ["CSS_XHS_HOST", literal("\n" + css("layout"))],
   ["CSS_X_VIDEO", literal(css("video"))],
   ["CSS_BILI_HOST", literal("\n" + css("bilibili"))],
+  ["CSS_READER", literal("\n" + css("reader"))],
   ["CSS_COMMENT_THREAD", literal("\n" + css("comment-thread"))],
 ].map(([name, value]) => `  const ${name} = ${value};\n`).join("");
 
@@ -43,6 +44,9 @@ const script = [
   '\n(function() {\n  "use strict";\n',
   read("config/colleagues.js"),
   read("utils.js"),
+  read("sites/xiaohongshu.js"),
+  read("sites/zhihu.js"),
+  read("sites/reader.js"),
   read("config/channels.js"),
   read("config/settings.js"),
   read("config/skins.js"),

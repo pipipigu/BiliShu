@@ -1,7 +1,7 @@
   const SKIN_ORDER = ["dingtalk", "feishu", "wecom"];
-  const RAIL_MSG = [{ key: "explore", label: "消息", icon: "msg", path: "https://www.bilibili.com/" }];
+  const RAIL_MSG = [{ key: "explore", label: "消息", icon: "msg", path: siteHome }];
   const RAIL_XHS = [
-    { key: "explore", label: "消息", icon: "msg", path: "https://www.bilibili.com/" }
+    { key: "explore", label: "消息", icon: "msg", path: siteHome }
   ];
   const STRIP_XHS = [];
   const XHS_SKINS = {
@@ -29,7 +29,7 @@
         { key: "doc", label: "文档", icon: "doc" },
         { key: "aitable", label: "AI表格", icon: "grid" },
         { key: "aimic", label: "AI听记", icon: "mic" },
-        { key: "work", label: "工作台", icon: "work", path: "https://www.bilibili.com/" },
+        { key: "work", label: "工作台", icon: "work", path: siteHome },
         { key: "book", label: "通讯录", icon: "book" },
         { key: "meet", label: "会议", icon: "meet" },
         { key: "cal", label: "日历", icon: "cal" },
@@ -100,7 +100,7 @@
       strip: STRIP_XHS,
       deco: [
         { key: "calendar", label: "日历", icon: "cal" },
-        { key: "worktable", label: "工作台", icon: "work", path: "https://www.bilibili.com/" },
+        { key: "worktable", label: "工作台", icon: "work", path: siteHome },
         { key: "cloud", label: "云文档", icon: "doc" },
         { key: "wiki", label: "知识库", icon: "wiki" },
         { key: "task", label: "任务", icon: "todo" },
@@ -174,7 +174,7 @@
       deco: [
         { key: "smartdoc", label: "智能文档", icon: "file", dot: true },
         { key: "summary", label: "智能总结", icon: "spark" },
-        { key: "work", label: "工作台", icon: "work", path: "https://www.bilibili.com/" },
+        { key: "work", label: "工作台", icon: "work", path: siteHome },
         { key: "book", label: "通讯录", icon: "book" },
         { key: "disk", label: "微盘", icon: "disk" },
         { key: "advanced", label: "高级功能", icon: "apps" }

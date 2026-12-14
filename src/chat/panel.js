@@ -30,6 +30,15 @@
         </div>
       </div>`;
       (document.body || document.documentElement).appendChild(panel);
+      if (reader) {
+        const actions = panel.querySelector(".im-chat-actions");
+        actions.insertAdjacentHTML("afterbegin", `
+          <button type="button" data-reader-native title="切回原版${reader.name}">原版</button>
+          <button type="button" class="im-icon-btn im-reader-search" title="搜索">${ICONS.search}</button>
+          <button type="button" class="im-icon-btn xim-skin-btn" title="切换外观">${ICONS.swap}</button>`);
+        actions.querySelector("[data-reader-native]").addEventListener("click", nativeMode);
+        actions.querySelector(".im-reader-search").addEventListener("click", openSearchView);
+      }
       bindComposer(panel);
       (_a = panel.querySelector('[data-act="hide-media"]')) == null ? void 0 : _a.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -58,7 +67,7 @@
       const feed = body == null ? void 0 : body.querySelector(".im-feed-col");
       feed == null ? void 0 : feed.addEventListener("scroll", onChatScroll);
       feed == null ? void 0 : feed.addEventListener("wheel", onChatWheel, { passive: true });
-      feed == null ? void 0 : feed.addEventListener("click", onMsgClick);
+      if (!reader) feed?.addEventListener("click", onMsgClick);
       feed == null ? void 0 : feed.addEventListener("pointerover", (e) => {
         const q = e.target.closest(".im-quote");
         if (q) showQuoteFloat(q);
@@ -132,7 +141,7 @@
       }
       if (title) title.textContent = name2;
       if (chips) chips.innerHTML = isMaskTitle() ? "" : `<a class="im-chat-chip">搜索</a>`;
-      if (sub) sub.textContent = "全网视频";
+      if (sub) sub.textContent = reader ? reader.name + "搜索结果" : "全网视频";
       return;
     } else if (routeKind() === "bookmark" || id === "bookmark") {
       const isLikes = location.pathname.startsWith("/i/history/likes");

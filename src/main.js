@@ -23,7 +23,7 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const version = __BILISHU_VERSION__;
     console.info(`[xhs-im] v${version} loaded, skin=${currentSkinId()}`);
-    installSearchCapture();
+    if (!reader) installSearchCapture();
     let shadowSyncTimer = 0;
     document.addEventListener("bilishu-native-update", () => {
       if (shadowSyncTimer || getViewMode() !== "im") return;
@@ -56,11 +56,16 @@
       }
       style.textContent = skinCss();
     }
+    function nativePageRequired() {
+      if (routeKind() === "other") return true;
+      return reader && (performance.getEntriesByType("navigation")[0]?.responseStatus >= 400 || reader.blocked());
+    }
     function applyTheme() {
       var _a, _b, _c;
       const html = document.documentElement;
       if (!html) return;
-      if (routeKind() === "other") {
+      if (nativePageRequired()) {
+        if (reader) document.querySelector(".xim-fab")?.remove();
         removeShell();
         (_a = document.getElementById(STYLE_ID)) == null ? void 0 : _a.remove();
         removeFavicon();
@@ -103,7 +108,7 @@
       syncTitle();
     }
     onColorThemeChange(() => {
-      if (getViewMode() !== "im") return;
+      if (getViewMode() !== "im" || nativePageRequired()) return;
       ensureTitlebar();
       ensureRail();
       bindSkinButtons();
@@ -113,6 +118,7 @@
       patchHistory(scheduleApply);
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => {
+          if (reader && nativePageRequired()) return applyTheme();
           if (!document.documentElement.classList.contains(ROOT_CLASS)) return;
           syncChatMessages();
           syncTitle();
@@ -127,16 +133,30 @@
           var _a;
           return !((_a = r.target.nodeType === 1 ? r.target : r.target.parentElement) == null ? void 0 : _a.closest(".im-chat-panel,.im-list-panel,.im-rail,.im-strip,.im-titlebar,.xim-skin-menu,.im-search-view,.im-create-menu"));
         })) return;
-        if (getViewMode() !== "im") return;
+        if (!reader && getViewMode() !== "im") return;
         if (moTimer) return;
         moTimer = window.setTimeout(() => {
           moTimer = 0;
+          if (reader) {
+            const show = !nativePageRequired();
+            if (getViewMode() !== "im") {
+              if (show !== !!document.querySelector(".xim-fab")) applyTheme();
+              return;
+            }
+            if (show !== document.documentElement.classList.contains(ROOT_CLASS)) return applyTheme();
+            if (!show) return;
+          }
           syncChatMessages();
           syncListFromFeed();
           refreshMe();
         }, 200);
       });
-      mo.observe(document.body, { childList: true, subtree: true });
+      const options = { childList: true, subtree: true };
+      if (reader) {
+        options.characterData = true;
+        options.attributeFilter = ["class", "style", "hidden", "src", "data-src", "href"];
+      }
+      mo.observe(document.body, options);
     }
     bootstrap();
   }

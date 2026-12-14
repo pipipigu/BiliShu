@@ -1,0 +1,82 @@
+/* 保留原站布局供图片懒加载和滚动加载使用. 登录弹层出现时解除皮肤. */
+html.im-theme :is(#root, #app) {
+  position: relative;
+  z-index: 0 !important;
+  opacity: .001 !important;
+  pointer-events: none !important;
+}
+html.im-theme .im-chat-panel > .im-composer,
+html.im-theme .im-create-trigger { display: none !important; }
+@media (min-width: 1001px) {
+  html.im-theme .im-chat-actions :is(.im-reader-search, .xim-skin-btn) { display: none; }
+}
+html.im-theme [data-reader-native] {
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 10px;
+  background: var(--im-accent-soft);
+  color: var(--im-link);
+  cursor: pointer;
+  font: 13px/20px var(--im-font);
+  white-space: nowrap;
+}
+html.im-theme [data-reader-native]:hover { background: var(--im-hover); }
+html.im-theme .im-feed-col .im-msg { margin: 0 0 20px; max-width: min(94%, 720px); }
+html.im-theme .im-feed-col a.im-msg-bubble {
+  display: flow-root;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--im-text);
+}
+html.im-theme .im-feed-col a.im-msg-bubble:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--im-accent);
+}
+html.im-theme .im-msg-bubble strong { font-size: 15px; font-weight: 600; }
+html.im-theme .im-msg-bubble strong + .im-reader-text { margin-top: 5px; color: var(--im-text-2); }
+html.im-theme .im-feed-col .im-msg-bubble img.im-reader-cover {
+  float: right;
+  margin: 0 0 0 16px;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+}
+html.im-theme .im-reader-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html.im-theme .im-reader-heading {
+  font: 600 19px/1.5 var(--im-font);
+  margin: 14px 0 8px;
+  color: var(--im-text);
+  overflow-wrap: anywhere;
+}
+html.im-theme .im-thread-pin .im-reader-text {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--im-text);
+  max-width: 52em;
+}
+html.im-theme :is(.im-msg-avatar, .im-msg-name, .im-thread-pin-avatar, .im-thread-pin-name) { cursor: default; }
+html.im-theme .im-search-view {
+  background: rgb(12 20 36 / 45%);
+  padding: 12vh max(16px, calc(50% - 340px)) 0;
+  box-sizing: border-box;
+}
+html.im-theme .im-search-top { border-radius: 14px 14px 0 0; }
+html.im-theme .im-search-footer { border-radius: 0 0 14px 14px; }
+@media (max-width: 1000px) {
+  html.im-theme.im-skin-lock .im-list-panel { display: none; }
+  html.im-theme.im-skin-lock[data-xim-skin] .im-chat-panel { display: flex; left: var(--im-nav); }
+}
+@media (max-width: 640px) {
+  html.im-theme.im-skin-lock .im-rail { display: none; }
+  html.im-theme.im-skin-lock[data-xim-skin] .im-chat-panel { left: 0; }
+  html.im-theme .im-chat-header { padding-inline: 10px; gap: 5px; }
+  html.im-theme .im-chat-header .im-chat-chip { display: none; }
+  html.im-theme .im-chat-actions { gap: 0; }
+  html.im-theme .im-chat-head-main { min-width: 0; }
+  html.im-theme .im-chat-body { padding-inline: 12px; }
+  html.im-theme .im-feed-col .im-msg { max-width: 100%; }
+  html.im-theme .im-feed-col .im-msg-bubble img.im-reader-cover { width: 64px; height: 64px; margin-left: 8px; }
+}
