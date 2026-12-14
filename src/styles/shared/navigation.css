@@ -1,0 +1,332 @@
+.im-nav2-cat-dot {
+width: 10px; height: 10px; border-radius: 3px;
+      flex-shrink: 0; margin: 0 4px;
+}
+
+.im-chat-title-row {
+display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+
+.im-chat-count {
+display: inline-flex; align-items: center; gap: 2px;
+      font-size: 12px; color: var(--im-text-3); font-weight: 400; flex-shrink: 0;
+}
+
+.im-chat-count svg {
+width: 13px; height: 13px;
+}
+
+/* 头部第二组元信息（楼层数：当前位置/总楼数），点击弹出选择楼层 */
+.im-chat-metrics {
+display: inline-flex; align-items: center; gap: 2px;
+      font-size: 12px; color: var(--im-text-3); font-weight: 400; flex-shrink: 0;
+      cursor: pointer; user-select: none;
+}
+.im-chat-metrics:hover { color: var(--im-text-2); }
+.im-metrics-sep { margin: 0 1px; opacity: .6; }
+
+.im-chat-metrics svg {
+width: 13px; height: 13px;
+}
+
+.im-chat-count + .im-chat-metrics {
+padding-left: 8px;
+      border-left: 1px solid var(--im-border);
+      margin-left: 0;
+}
+
+.im-chat-chips {
+display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+
+.im-chat-chip {
+display: inline-flex; align-items: center; gap: 3px;
+      height: 18px; padding: 0 5px; border-radius: 4px;
+      font-size: 11px; line-height: 1; white-space: nowrap;
+      color: var(--im-blue) !important; background: var(--im-blue-soft);
+      border: 1px solid #C9E2FF !important;
+      text-decoration: none !important; cursor: pointer;
+}
+
+.im-chat-chip .im-nav2-cat-dot {
+width: 8px; height: 8px; border-radius: 2px; margin: 0;
+}
+
+/* 列表顶部搜索框：三皮肤通用，独占一行置于 chips 之上 */
+.__ROOT_CLASS__ .im-list-header {
+flex-wrap: wrap;
+      height: auto;
+      min-height: 44px;
+}
+
+.im-list-search {
+order: -1;
+      flex: 1 0 100%;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      margin: 8px 0 2px;
+      padding: 0 10px;
+      background: #E7EAF1;
+      border-radius: 15px;
+      color: var(--im-text-2);
+}
+
+.im-list-search svg {
+width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+}
+
+.im-list-search input {
+flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 13px;
+      color: var(--im-text);
+      font-family: var(--im-font);
+}
+
+/* 宽 rail（飞书/企微）「发现」上方的搜索框 */
+.im-rail-search {
+display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      margin: 4px 10px 8px;
+      padding: 0 10px;
+      background: #E7EAF1;
+      border-radius: 15px;
+      color: var(--im-text-2);
+      flex-shrink: 0;
+}
+
+.im-rail-search svg {
+width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+}
+
+.im-rail-search input {
+flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 13px;
+      color: var(--im-text);
+      font-family: var(--im-font);
+}
+
+.im-list-chips {
+display: inline-flex; align-items: center; gap: 2px;
+      background: #E7EAF1; border-radius: 14px; padding: 2px;
+      flex-shrink: 0;
+}
+
+.im-list-chips:empty {
+display: none;
+}
+
+/* /new（新）列表顶部「所有/话题/回复」筛选条（吸附原生 toggle）：
+   独立一行挂在 header 下方；默认隐藏，非空内容（syncNewToggle）才显示 */
+.im-new-toggle {
+  display: flex; align-items: center; gap: 2px;
+  padding: 2px 10px 6px;
+  flex-shrink: 0;
+  min-height: 0;
+}
+.im-new-toggle-btn {
+  height: 24px; padding: 0 12px; border: 0; border-radius: 12px;
+  background: #E7EAF1; color: var(--im-text-2); font-size: 13px; cursor: pointer;
+  font-family: var(--im-font);
+  display: inline-flex; align-items: center; gap: 3px;
+  white-space: nowrap; flex-shrink: 0;
+}
+.im-new-toggle-btn + .im-new-toggle-btn { margin-left: 2px; }
+.im-new-toggle-btn .n { font-weight: 600; }
+.im-new-toggle-btn.active {
+  background: #FFFFFF; color: var(--im-text); font-weight: 600;
+  box-shadow: 0 1px 3px rgba(31,35,41,.12);
+}
+
+.im-chip {
+height: 24px; padding: 0 12px; border: 0; border-radius: 12px;
+      background: transparent; color: var(--im-text-2); font-size: 13px; cursor: pointer;
+      font-family: var(--im-font);
+      display: inline-flex; align-items: center; gap: 3px;
+      white-space: nowrap; flex-shrink: 0;
+}
+
+.im-chip .n {
+font-weight: 600;
+}
+
+.im-chip.active {
+background: #FFFFFF; color: var(--im-text); font-weight: 600; box-shadow: 0 1px 3px rgba(31,35,41,.12);
+}
+
+.im-chip-icon {
+width: 26px; height: 26px; border-radius: 50%; background: #E7EAF1;
+      border: 0; display: grid; place-items: center; color: var(--im-text-2); cursor: pointer; padding: 0;
+}
+
+.im-chip-icon:hover {
+background: #DCE1EA;
+}
+
+.im-chip-icon svg {
+width: 14px; height: 14px;
+}
+
+.im-conv-tag {
+display: inline-flex; align-items: center;
+      height: 16px; padding: 0 5px; border-radius: 4px;
+      font-size: 10px; line-height: 1; white-space: nowrap; flex-shrink: 0;
+      color: #2F88FF; background: #E8F3FF;
+      border: 1px solid #A8CFFF;
+}
+
+.im-msg-bubble blockquote {
+margin: 0 0 8px; padding: 4px 10px;
+      border-left: 3px solid var(--im-accent);
+      background: rgba(51,112,255,0.06);
+      border-radius: 0 6px 6px 0;
+}
+
+.im-msg-meta {
+font-size: 11px; color: var(--im-text-3);
+      margin-top: 4px; display: flex; gap: 8px; align-items: center;
+}
+
+.im-msg-tools {
+position: absolute; top: -14px; right: 0; z-index: 5;
+      display: flex; align-items: center; gap: 2px;
+      background: var(--im-bg);
+      border: 1px solid var(--im-border);
+      border-radius: 8px;
+      padding: 2px;
+      box-shadow: 0 2px 8px rgba(31, 35, 41, 0.1);
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.15s ease;
+}
+
+.im-msg:hover .im-msg-tools {
+opacity: 1; visibility: visible;
+}
+
+.im-msg-me .im-msg-tools {
+right: auto; left: 0;
+}
+
+.im-msg-tool {
+width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      border: none; background: transparent; cursor: pointer;
+      border-radius: 6px; color: var(--im-text-2);
+      padding: 0;
+}
+
+.im-msg-tool svg {
+width: 15px; height: 15px;
+}
+
+.im-msg-tool:hover {
+background: var(--im-hover); color: var(--im-accent);
+}
+
+.im-msg-tool.liked {
+color: var(--im-accent);
+}
+
+.im-empty-btn {
+margin-top: 6px;
+      border: 1px solid var(--im-border-strong);
+      background: var(--im-bg); color: var(--im-text-2);
+      border-radius: 6px; height: 32px; padding: 0 14px;
+      font-size: 13px; cursor: pointer; font-family: var(--im-font);
+}
+
+.im-empty-btn:hover {
+background: var(--im-hover);
+}
+
+.im-chat-tools {
+margin-left: auto; display: flex; gap: 2px;
+}
+
+.im-chat-tools .dot,
+    .im-composer-tools .dot {
+position: absolute; top: 6px; right: 6px; width: 6px; height: 6px;
+      background: var(--im-danger); border-radius: 50%;
+}
+
+.im-composer {
+background: var(--im-composer-bg, transparent); border-top: none;
+      padding: 4px 12px 12px; flex-shrink: 0;
+}
+
+.im-composer-card {
+background: #FFFFFF;
+      border: 1px solid var(--im-border);
+      border-radius: 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.im-composer-card:hover {
+border-color: #C2D4FF;
+      box-shadow: 0 2px 10px rgba(26,135,255,.08);
+}
+
+.im-composer-tools {
+display: flex; align-items: center; gap: 0; padding: 4px 10px 8px;
+}
+
+.im-composer-tools .spacer {
+flex: 1;
+}
+
+.im-send-btn {
+height: 26px; padding: 0 14px; border: 0; border-radius: 5px;
+      background: #C5C9D0; color: #fff; font-size: 12px; cursor: pointer;
+      font-family: var(--im-font);
+      transition: background 0.15s;
+}
+
+.im-send-btn:not(:disabled) {
+background: var(--im-accent);
+}
+
+.im-send-btn:disabled {
+cursor: not-allowed;
+}
+
+.im-chat-compose {
+position: relative;
+      z-index: 430;
+      flex-shrink: 0;
+      margin: 0;
+      min-height: 44px;
+      height: auto;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--im-text);
+      display: block;
+      padding: 8px 14px 10px;
+      font-size: 14px;
+      font-family: var(--im-font);
+      pointer-events: auto !important;
+      width: 100%;
+      text-align: left;
+      outline: none;
+      overflow-y: auto;
+      max-height: 160px;
+      cursor: text;
+      word-break: break-word;
+      white-space: pre-wrap;
+}
