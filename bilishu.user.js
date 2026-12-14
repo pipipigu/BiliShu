@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BiliShu · B站飞书会议皮肤
 // @namespace    bilishu.local
-// @version      0.6.3
+// @version      0.6.4
 // @updateURL    https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
 // @downloadURL  https://raw.githubusercontent.com/pipipigu/BiliShu/main/bilishu.user.js
 // @author       czm15053 (upstream) / BiliShu adaptation
@@ -8688,10 +8688,11 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       if (!host || !document.documentElement.classList.contains("im-theme")) return;
       scan(host.parentNode);
     }, 1e3);
-    window.addEventListener("pagehide", () => {
+    window.addEventListener("pagehide", (event) => {
+      if (event.persisted) return;
       clearInterval(timer2);
       observers.forEach((o) => o.disconnect());
-    }, { once: true });
+    });
   }
   function posterVideoSrc() {
     return "";
@@ -9896,6 +9897,8 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
   }
   function syncChatMessages() {
     var _a, _b, _c;
+    // 先显示会话界面, 等原站解析完再读取卡片和移动评论组件.
+    if (document.readyState === "loading") return;
     syncNativeCommentEditor();
     syncSearchView();
     if (syncDetailDrawer()) return;
@@ -10773,8 +10776,18 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
     syncComposerPlaceholder();
   }
   function closeDetailTo() {
-    closeDetailDrawer();
-    if (statusInfo()) navigateX(pinnedById(chatIdFromRoute()).path);
+    if (!statusInfo()) return closeDetailDrawer();
+    // 导航期间保留详情, 避免先露出底层页面. 只有上一页确实是站内列表时才后退.
+    const nav = window.navigation;
+    const previous = nav?.currentEntry && nav.entries()[nav.currentEntry.index - 1]?.url;
+    if (previous) {
+      const url = new URL(previous);
+      if (url.origin === location.origin && ["explore", "channel"].includes(routeKind(url.pathname))) {
+        history.back();
+        return;
+      }
+    }
+    navigateX(pinnedById(chatIdFromRoute()).path);
   }
   function ensureDetailView() {
     var _a, _b, _c;
@@ -11502,11 +11515,17 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
     document.title = `${name} - ${skin.label}`;
   }
   function run() {
-    if (!document.documentElement) {
-      requestAnimationFrame(run);
+    if (window.top !== window.self || routeKind() === "other") return;
+    // document-start 可能早于 <html>. 在 body 出现的同一轮挂载, 不等首帧或外部脚本.
+    if (!document.body) {
+      const ready = new MutationObserver(() => {
+        if (!document.body) return;
+        ready.disconnect();
+        run();
+      });
+      ready.observe(document, { childList: true, subtree: true });
       return;
     }
-    if (window.top !== window.self || routeKind() === "other") return;
     document.addEventListener("play", (e) => {
       if (getViewMode() === "im" && document.documentElement.classList.contains(ROOT_CLASS) && e.target.tagName === "VIDEO" && (document.documentElement.classList.contains("im-hide-media") || !e.target.closest(".xim-video-lifted"))) e.target.pause();
     }, true);
@@ -11518,7 +11537,7 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
         }
       });
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    const version = "0.6.3";
+    const version = "0.6.4";
     console.info(`[xhs-im] v${version} loaded, skin=${currentSkinId()}`);
     installSearchCapture();
     let shadowSyncTimer = 0;
@@ -11563,20 +11582,14 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
         removeFavicon();
         return;
       }
-      applyColorMode();
+      ensureNativeFab();
       if (getViewMode() !== "im") {
-        html.classList.remove(ROOT_CLASS);
         (_b = document.getElementById(STYLE_ID)) == null ? void 0 : _b.remove();
         removeShell();
         removeFavicon();
-        ensureNativeFab();
         return;
       }
-      if (getViewMode() === "im") {
-        injectStyle();
-        applyRootAttrs();
-      }
-      if (!document.body) return;
+      injectStyle();
       const kind = routeKind();
       if (kind === "compose" || kind === "other") {
         removeChatPanel();
@@ -11612,20 +11625,18 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
       bindSkinButtons();
     });
     function bootstrap() {
-      if (!document.documentElement) {
-        requestAnimationFrame(bootstrap);
-        return;
-      }
-      if (getViewMode() === "im") {
-        injectStyle();
-        applyRootAttrs();
-      }
-      if (!document.body) {
-        requestAnimationFrame(bootstrap);
-        return;
-      }
-      requestAnimationFrame(scheduleApply);
+      applyTheme();
       patchHistory(scheduleApply);
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+          if (!document.documentElement.classList.contains(ROOT_CLASS)) return;
+          syncChatMessages();
+          syncTitle();
+        }, { once: true });
+      }
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) applyTheme();
+      });
       let moTimer = 0;
       const mo = new MutationObserver((records2) => {
         if (!records2.some((r) => {
@@ -11641,22 +11652,9 @@ html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
           refreshMe();
         }, 200);
       });
-      const startObs = () => {
-        if (!document.body) {
-          requestAnimationFrame(startObs);
-          return;
-        }
-        mo.observe(document.body, { childList: true, subtree: true });
-      };
-      startObs();
+      mo.observe(document.body, { childList: true, subtree: true });
     }
-    if (getViewMode() === "im") applyRootAttrs();
-    if (document.readyState === "loading") {
-      if (getViewMode() === "im") injectStyle();
-      document.addEventListener("DOMContentLoaded", bootstrap);
-    } else {
-      bootstrap();
-    }
+    bootstrap();
   }
   run();
 })();

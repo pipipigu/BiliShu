@@ -224,8 +224,9 @@
       if (!host || !document.documentElement.classList.contains("im-theme")) return;
       scan(host.parentNode);
     }, 1e3);
-    window.addEventListener("pagehide", () => {
+    window.addEventListener("pagehide", (event) => {
+      if (event.persisted) return;
       clearInterval(timer2);
       observers.forEach((o) => o.disconnect());
-    }, { once: true });
+    });
   }
