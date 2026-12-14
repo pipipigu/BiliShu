@@ -1,11 +1,11 @@
 html.im-theme .im-comment-replies-link {
   display:flex; align-items:center; gap:6px; padding:0; margin:9px 0 5px;
-  border:0; background:transparent; color:#465eff; font:inherit; font-size:14px; cursor:pointer;
+  border:0; background:transparent; color:var(--im-link); font:inherit; font-size:14px; cursor:pointer;
 }
 html.im-theme .im-comment-replies-link svg,
 html.im-theme .im-comment-thread-count svg {width:17px;height:17px;flex:none;}
 html.im-theme .im-comment-replies-link:hover {text-decoration:underline;}
-html.im-theme .im-comment-replies-link:focus-visible {outline:2px solid #465eff;outline-offset:4px;}
+html.im-theme .im-comment-replies-link:focus-visible {outline:2px solid var(--im-link);outline-offset:4px;}
 html.im-theme .im-detail-view.has-comment-thread {--comment-pane-w:43%;}
 html.im-theme .has-comment-thread > .im-detail-body,
 html.im-theme .has-comment-thread > .im-detail-head {margin-right:var(--comment-pane-w);}
@@ -26,22 +26,22 @@ html.im-theme .im-comment-thread-close {
 html.im-theme .im-comment-thread-close:hover {background:var(--im-hover,#eef0f3);}
 html.im-theme .im-comment-thread-scroll {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
 html.im-theme .im-comment-thread-root {padding:14px 0 28px;border-bottom:1px solid var(--im-border,#dcdfe3);}
-html.im-theme .im-comment-thread-count {display:flex;align-items:center;gap:6px;margin:12px 24px 0;color:#465eff;font-size:14px;}
+html.im-theme .im-comment-thread-count {display:flex;align-items:center;gap:6px;margin:12px 24px 0;color:var(--im-link);font-size:14px;}
 html.im-theme .im-comment-thread-replies {padding:22px 0 6px;}
 html.im-theme .im-comment-thread .im-msg {display:grid;grid-template-columns:40px minmax(0,1fr);padding:0 24px;margin:0 0 26px;gap:10px 12px;}
 html.im-theme .im-comment-thread .im-msg-content {display:contents;}
 html.im-theme .im-comment-thread .im-msg-bubble {grid-column:1/-1;grid-row:2;background:transparent!important;padding:8px 0!important;box-shadow:none;border:0;border-radius:0;max-width:100%;}
 html.im-theme .im-comment-thread .im-msg-tools {display:none;}
 html.im-theme .im-inline-reply {display:none;}
-html.im-theme .im-comment-thread .im-inline-reply {display:block;grid-column:1/-1;grid-row:3;justify-self:start;border:0;background:transparent;padding:0;color:#465eff;font-family:inherit;font-size:14px;line-height:24px;cursor:pointer;}
+html.im-theme .im-comment-thread .im-inline-reply {display:block;grid-column:1/-1;grid-row:3;justify-self:start;border:0;background:transparent;padding:0;color:var(--im-link);font-family:inherit;font-size:14px;line-height:24px;cursor:pointer;}
 html.im-theme .im-comment-thread .im-inline-reply:hover {text-decoration:underline;}
-html.im-theme .im-comment-thread .im-inline-reply:focus-visible {outline:2px solid #465eff;outline-offset:3px;}
+html.im-theme .im-comment-thread .im-inline-reply:focus-visible {outline:2px solid var(--im-link);outline-offset:3px;}
 html.im-theme .im-comment-thread .im-msg-head {display:block;grid-column:2;grid-row:1;padding-bottom:20px;}
 html.im-theme .im-comment-thread .im-msg-meta {display:block;grid-column:2;grid-row:1;align-self:end;font-size:12px;margin:0;}
 html.im-theme .im-comment-thread .im-msg-avatar {grid-column:1;grid-row:1;width:40px;height:40px;flex:none;}
 html.im-theme .im-comment-quote {border-left:3px solid #b9bec7;padding-left:8px;margin:0 0 10px;color:var(--im-text-2,#646a73);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;}
 html.im-theme .im-comment-thread-status {padding:6px 24px;font-size:12px;color:var(--im-text-3,#8f959e);}
-html.im-theme .im-comment-thread-more {display:block;margin:12px auto 28px;padding:7px 14px;background:transparent;border:1px solid var(--im-border,#dcdfe3);border-radius:6px;color:#465eff;cursor:pointer;}
+html.im-theme .im-comment-thread-more {display:block;margin:12px auto 28px;padding:7px 14px;background:transparent;border:1px solid var(--im-border,#dcdfe3);border-radius:6px;color:var(--im-link);cursor:pointer;}
 html.im-theme .im-comment-thread-more:disabled {opacity:.55;cursor:wait;}
 @media(max-width:1200px){html.im-theme .im-detail-view.has-comment-thread {--comment-pane-w:52%;}}
 @media(max-width:900px){html.im-theme .im-detail-view.has-comment-thread {--comment-pane-w:100%;}html.im-theme .has-comment-thread>.im-detail-body,html.im-theme .has-comment-thread>.im-detail-head {margin-right:0;}}

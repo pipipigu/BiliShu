@@ -83,7 +83,7 @@
       <div class="im-rail-avatar">${personAvatarHtml("im-rail-me-ava", name, src, "me", true)}</div>
     </div>
     <div class="title-actions">
-      <button type="button" class="t-btn im-dark-toggle" title="深色模式">${isDarkEffective() ? ICONS.sun : ICONS.moon}</button>
+      <button type="button" class="t-btn im-dark-toggle" title="切换到${isDarkEffective() ? "浅色" : "深色"}模式">${isDarkEffective() ? ICONS.sun : ICONS.moon}</button>
       <button type="button" class="t-btn" data-act="cast" title="投屏"><span class="dot"></span>${ICONS.monitor}</button>
       <button type="button" class="t-btn" data-act="create" title="创建">${ICONS.plus}</button>
     </div>`;

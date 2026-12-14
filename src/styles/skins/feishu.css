@@ -564,6 +564,16 @@
       letter-spacing: 0;
       text-align: center;
     }
+    .is-text-avatar.is-hollow {
+      background: var(--im-bg);
+      color: var(--avatar-color);
+      border: 1.5px solid var(--avatar-color);
+    }
+    .__ROOT_CLASS__.__DARK_CLASS__ .is-text-avatar.is-hollow {
+      color: color-mix(in srgb, var(--avatar-color) 65%, white);
+      background: color-mix(in srgb, var(--avatar-color) 12%, var(--im-bg));
+      border-color: color-mix(in srgb, var(--avatar-color) 50%, var(--im-bg));
+    }
     .im-conv-avatar .im-avatar-text {
       line-height: 1.05; font-weight: 600;
       overflow: hidden;
@@ -798,7 +808,7 @@
 
     /* ---------- 窄屏降级 ---------- */
     @media (max-width: 1280px) {
-      .__ROOT_CLASS__ { --im-list: 320px; }
+      .__ROOT_CLASS__ { --im-list: 320px !important; --im-nav: 190px !important; }
     }
     @media (max-width: 1000px) {
       .__ROOT_CLASS__ { --im-nav2w: 0px !important; --im-strip: 0px !important; }
@@ -813,23 +823,23 @@
     /* ---------- 深色模式 token + 硬编码覆盖 ---------- */
     .__ROOT_CLASS__.__DARK_CLASS__ {
       color-scheme: dark !important;
-      --im-accent: #4C82FF;
+      --im-accent: #85ADFF;
       --im-accent-soft: #1A2A4D;
       --im-nav2-bg: #1B1F26;
       --im-nav2-border: #2A3038;
       --im-text: #E5E6EB;
-      --im-text-2: #A0A6B0;
-      --im-text-3: #7B828C;
+      --im-text-2: #B7C0CE;
+      --im-text-3: #9DA9BA;
       --im-bg: #171A1F;
       --im-chat-bg: #12151A;
       --im-hover: #22272E;
-      --im-active: #243148;
-      --im-bubble-other: #2A2F36;
+      --im-active: #253957;
+      --im-bubble-other: #262D38;
       --im-bubble-me: #1A2F55;
-      --im-border: #2A3038;
-      --im-border-strong: #3A424C;
+      --im-border: #2C3441;
+      --im-border-strong: #465267;
       --im-danger: #F54840;
-      --im-rail-bg: #1B2230;
+      --im-rail-bg: #1A2130;
       --im-strip-bg: #171A1F;
       --header_background: #171A1F;
       --header_primary: var(--im-text);
@@ -853,8 +863,15 @@
       background: rgba(255,255,255,0.08);
     }
     .__ROOT_CLASS__.__DARK_CLASS__ .im-rail-item.active {
-      background: #2A3140;
+      background: var(--im-active);
+      color: #D3E3FF;
       box-shadow: none;
+    }
+    .__ROOT_CLASS__.__DARK_CLASS__ .im-conv.active {
+      box-shadow: inset 3px 0 var(--im-accent);
+    }
+    .__ROOT_CLASS__.__DARK_CLASS__ .im-conv.active :is(.im-conv-msg, .im-conv-time) {
+      color: #BECCE3;
     }
     .__ROOT_CLASS__.__DARK_CLASS__ .im-list-panel,
     .__ROOT_CLASS__.__DARK_CLASS__ .im-list-header,

@@ -238,8 +238,10 @@
     }
     .__ROOT_CLASS__ .xim-skin-item:hover,
     .__ROOT_CLASS__ .im-skin-item:hover { background: var(--im-hover); color: var(--im-text); }
+    .__ROOT_CLASS__ .xim-skin-item .ok svg { display: block; width: 16px; height: 16px; }
+    .__ROOT_CLASS__ .xim-skin-item[aria-pressed="true"],
     .__ROOT_CLASS__ .xim-skin-item.active,
-    .__ROOT_CLASS__ .im-skin-item.active { color: var(--im-accent); font-weight: 500; }
+    .__ROOT_CLASS__ .im-skin-item.active { color: var(--im-link); font-weight: 500; }
     .__ROOT_CLASS__ .xim-skin-sep,
     .__ROOT_CLASS__ .im-skin-sep { height: 1px; margin: 5px 8px; background: var(--im-border); }
     .__ROOT_CLASS__ .im-prof-frame-loading {

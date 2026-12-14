@@ -15,7 +15,7 @@
   }
   function clearRootAttrs() {
     const html = document.documentElement;
-    html.classList.remove(ROOT_CLASS, LOCK_CLASS, "im-hide-media");
+    html.classList.remove(ROOT_CLASS, DARK_CLASS, LOCK_CLASS, "im-hide-media");
     html.removeAttribute("data-xim-skin");
     html.removeAttribute("data-xim-dark");
     html.removeAttribute("data-xim-mask");

@@ -139,7 +139,9 @@ html.im-theme .im-detail-body {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: auto;
-  padding: 4px 0 16px;
+  padding: 4px 18px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--im-border-strong) transparent;
 }
 html.im-theme .im-detail-body .im-msg { margin-top: 6px; margin-bottom: 16px; }
 html.im-theme .im-detail-body .im-msg.is-sub {
@@ -171,17 +173,28 @@ html.im-theme .im-quote-name { font-weight: 600; margin-right: 4px; }
 
 /* 卡片/胶囊底色变量：深色下引用各皮肤已有的暗色变量，避免 fallback 白底穿帮 */
 html.im-theme {
+  --im-link: #345eea;
+  --im-field: #fff;
+  --im-field-border: #bfc1c7;
   --im-card: #fff;
   --im-chip-bg: #f2f3f5;
 }
 html.im-theme.im-dark {
+  --im-link: #90b8ff;
+  --im-field: var(--im-hover);
+  --im-field-border: var(--im-border-strong);
   --im-card: var(--im-bubble-other, #1e222a);
   --im-chip-bg: var(--im-hover, #22262e);
 }
 
+html.im-theme.im-dark .im-thread-pin { background: var(--im-bg); }
+html.im-theme.im-dark .im-msg-name { color: var(--im-text-2); }
+html.im-theme .im-detail-body > .im-msg { max-width: min(88%, 760px); }
+html.im-theme .im-detail-body .im-msg-meta { font-size: 12px; }
+
 /* 详情卡片：主笔记卡片 */
 html.im-theme .im-thread-pin {
-  margin: 8px 14px 10px; padding: 12px;
+  margin: 10px 0 18px; padding: 14px 16px;
   background: var(--im-card, #fff);
   border: 1px solid var(--im-border, #e8e9eb);
   border-radius: 10px;
@@ -195,6 +208,15 @@ html.im-theme .im-thread-pin-avatar {
   cursor: pointer;
 }
 html.im-theme .im-thread-pin-name { cursor: pointer; }
+@media (max-width: 1000px) {
+  html.im-theme.im-skin-lock body:has(.im-detail-view.is-open, .im-colleague-view) .im-list-panel { display: none; }
+  html.im-theme.im-skin-lock .im-chat-panel:has(.im-detail-view.is-open, .im-colleague-view) { display: flex; }
+}
+@media (max-width: 640px) {
+  html.im-theme.im-skin-lock .im-chat-panel:has(.im-detail-view.is-open, .im-colleague-view) { left: 0; }
+  html.im-theme .im-detail-body { padding-inline: 12px; }
+  html.im-theme .im-thread-pin-actions { gap: 6px 14px; }
+}
 
 /* 个人主页卡 */
 html.im-theme .im-profile-card {
@@ -412,10 +434,11 @@ html.im-theme .im-thread-pin-actions {
 }
 html.im-theme .im-thread-pin-act {
   display: flex; align-items: center; gap: 5px;
-  font-size: 12px; color: var(--im-text-3, #8f959e);
+  font-size: 12px; color: var(--im-text-2);
   background: none; border: 0; cursor: pointer; padding: 2px 0;
 }
-html.im-theme .im-thread-pin-act:hover { color: var(--im-accent, #3370ff); }
+html.im-theme button.im-thread-pin-act:hover { color: var(--im-link); }
+html.im-theme .im-thread-pin-stat { cursor: default; }
 html.im-theme .im-thread-pin-act svg { width: 16px; height: 16px; }
 html.im-theme .im-thread-pin-act.is-liked { color: #f91880 !important; }
 html.im-theme .im-thread-pin-act.is-retweeted { color: #00ba7c !important; }

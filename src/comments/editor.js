@@ -1,33 +1,34 @@
   let mounted = null, replyName = "";
   const css = {
-    "BILI-COMMENTS": `:host{display:block!important;min-height:72px;--bg1:#fff;--bg2:#f7f8fa;--text1:#1f2329;--text2:#646a73;--brand_blue:#4e6ef2;color:#1f2329;color-scheme:light} #feed,#new,#continuations{display:none!important} #contents{display:none!important} :host([data-bilishu-reply]) #header{display:none!important} :host([data-bilishu-reply]) #contents,:host([data-bilishu-reply]) #feed,:host([data-bilishu-reply]) #new{display:block!important} #feed>:not([data-bilishu-active-reply]),#new>:not([data-bilishu-active-reply]){display:none!important} #reply-commentbox{padding:0!important} #reply-commentbox>bili-comment-box{padding:0!important}`,
+    "BILI-COMMENTS": `:host{display:block!important;min-height:58px;--bg1:var(--im-chat-bg);--bg2:var(--im-field);--text1:var(--im-text);--text2:var(--im-text-2);--text3:var(--im-text-3);--brand_blue:var(--im-link);color:var(--im-text);color-scheme:inherit} #feed,#new,#continuations{display:none!important} #contents{display:none!important} :host([data-bilishu-reply]) #header{display:none!important} :host([data-bilishu-reply]) #contents,:host([data-bilishu-reply]) #feed,:host([data-bilishu-reply]) #new{display:block!important} #feed>:not([data-bilishu-active-reply]),#new>:not([data-bilishu-active-reply]){display:none!important} #reply-commentbox{padding:0!important} #reply-commentbox>bili-comment-box{padding:0!important}`,
     "BILI-COMMENT-THREAD-RENDERER": `bili-comment-renderer,bili-comment-replies-renderer,#replies,#div{display:none!important}#reply-container{display:block!important;padding:0!important}bili-comment-box{padding:0!important}`,
-    "BILI-COMMENTS-HEADER-RENDERER": `#navbar{display:none!important}.bili-comments-bottom-fixed-wrapper{position:static!important;inset:auto!important;width:100%!important;z-index:auto!important}.bili-comments-bottom-fixed-wrapper>div{padding:0!important;border:0!important}#commentbox{height:auto!important;min-height:0!important}`,
+    "BILI-COMMENTS-HEADER-RENDERER": `#navbar{display:none!important}.bili-comments-bottom-fixed-wrapper{position:static!important;inset:auto!important;width:100%!important;z-index:auto!important}.bili-comments-bottom-fixed-wrapper,.bili-comments-bottom-fixed-wrapper>div{background:transparent!important;box-shadow:none!important}.bili-comments-bottom-fixed-wrapper>div{padding:0!important;border:0!important}#commentbox{height:auto!important;min-height:0!important}`,
     "BILI-COMMENT-BOX": `
-    :host{width:100%;--bili-comment-box-display:flex;color:#1f2329;color-scheme:light}
+    :host{width:100%;--bili-comment-box-display:flex;color:var(--im-text);color-scheme:inherit}
     #user-avatar{display:none!important}
-    #comment-area{position:relative;display:flex!important;align-items:center;flex-wrap:wrap;gap:0 16px;box-sizing:border-box;width:100%!important;min-width:0!important;border:1px solid #bfc1c7!important;border-radius:11px!important;background:#fff!important;padding:12px 17px!important;min-height:64px}
-    #comment-area:focus-within{border-color:#8093eb!important}
-    #body{flex:1;min-width:100px;background:#fff!important;border:0!important;border-radius:0!important}
-    #editor{background:#fff!important;border:0!important;padding:4px 0!important;min-height:28px!important}
-    #footer{display:flex!important;visibility:visible!important;align-items:center!important;flex-wrap:wrap;gap:12px!important;position:static!important;margin:0!important;padding:0!important;height:auto!important;min-width:0}
-    #footer>.tool-btn,#footer>.bilishu-editor-tool{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:28px;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:#70757f!important;font:23px/1 sans-serif;cursor:pointer}
+    #comment-area{position:relative;display:flex!important;align-items:center;flex-wrap:wrap;gap:0 16px;box-sizing:border-box;width:100%!important;min-width:0!important;border:1px solid var(--im-field-border)!important;border-radius:11px!important;background:var(--im-field)!important;padding:10px 14px!important;min-height:58px}
+    #comment-area:focus-within{border-color:var(--im-accent)!important;box-shadow:0 0 0 2px var(--im-accent-soft)}
+    #body{flex:1;min-width:100px;background:transparent!important;border:0!important;border-radius:0!important}
+    #editor{background:transparent!important;border:0!important;padding:4px 0!important;min-height:28px!important}
+    #footer{background:transparent!important;display:flex!important;visibility:visible!important;align-items:center!important;flex-wrap:wrap;gap:12px!important;position:static!important;margin:0!important;padding:0!important;height:auto!important;min-width:0}
+    #footer>.tool-btn,#footer>.bilishu-editor-tool{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:28px;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:var(--im-text-2)!important;font:23px/1 sans-serif;cursor:pointer}
+    #footer>:is(.tool-btn,.bilishu-editor-tool):enabled:hover,#pub button:enabled:hover{color:var(--im-link)!important;background:var(--im-accent-soft)!important;border-radius:5px}
     #footer>.tool-btn bili-icon{width:23px!important;height:23px!important;font-size:23px!important}
     #footer>.bilishu-editor-tool svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     #footer>.bilishu-editor-tool:disabled{cursor:default;opacity:.55}
-    #footer>.bilishu-editor-tool:focus-visible{outline:2px solid #8093eb;outline-offset:3px;border-radius:3px}
-    #optional{display:none!important;order:10;flex-basis:100%;font-size:12px;color:#8f959e;min-height:22px}
+    #footer button:focus-visible{outline:2px solid var(--im-link);outline-offset:3px;border-radius:3px}
+    #optional{display:none!important;order:10;flex-basis:100%;font-size:12px;color:var(--im-text-3);min-height:22px}
     :host([data-bilishu-options-open]) #optional,#optional:has(bili-checkbox[checked="true"]),#optional:has(input:checked){display:block!important}
     #pub{margin:0 0 0 6px!important;padding:0!important;flex:none}
-    #pub button{display:flex!important;align-items:center;justify-content:center;width:32px!important;height:30px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:#4e6ef2!important;font-size:0!important;border-radius:4px!important;cursor:pointer}
+    #pub button{display:flex!important;align-items:center;justify-content:center;width:32px!important;height:30px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:var(--im-link)!important;font-size:0!important;border-radius:4px!important;cursor:pointer}
     #pub button::after{content:'';display:block;width:27px;height:27px;background:currentColor;clip-path:polygon(7% 4%,96% 50%,7% 96%,18% 58%,63% 50%,18% 42%)}
-    #pub button:disabled{color:#bbbfc5!important;cursor:default}
+    #pub button:disabled{color:var(--im-text-3)!important;opacity:.55;cursor:default}
     :host([data-bilishu-expanded]) #body{flex-basis:100%}
     :host([data-bilishu-expanded]) #editor{min-height:128px!important}
     :host([data-bilishu-expanded]) #footer{margin-left:auto!important;margin-top:8px!important}
     @media(max-width:1100px){#body{flex-basis:100%}#footer{margin-left:auto!important;margin-top:6px!important}}
   `,
-    "BILI-COMMENT-RICH-TEXTAREA": `.brt-editor{min-height:28px!important;max-height:150px!important;overflow:auto!important;color:#1f2329!important;background:#fff!important;font:15px/28px -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif!important}.brt-placeholder{color:#95999f!important;font-size:0!important;line-height:28px!important}.brt-placeholder::after{content:attr(data-bilishu-placeholder);font-size:15px}`
+    "BILI-COMMENT-RICH-TEXTAREA": `:host{background:transparent!important;color-scheme:inherit}.brt-editor{min-height:28px!important;max-height:150px!important;overflow:auto!important;color:var(--im-text)!important;caret-color:var(--im-link);background:transparent!important;font:15px/28px -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif!important}.brt-placeholder{color:var(--im-text-3)!important;font-size:0!important;line-height:28px!important}.brt-placeholder::after{content:attr(data-bilishu-placeholder);font-size:15px}`
   };
   const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
   function decorateAttr(el, name, value) {
